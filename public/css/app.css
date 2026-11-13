@@ -1,0 +1,204 @@
+/* =====================================================================
+   Complementos ao tema original (Edu Nível)
+   style.css mantém-se fiel ao template; aqui ficam os componentes que
+   ganharam versão server-side: alertas, tabelas, paginação, carteira,
+   autenticação e painel de administração.
+   ===================================================================== */
+
+/* ---- Alertas / mensagens ---- */
+.alert {
+    padding: 12px 16px;
+    border-radius: 10px;
+    margin: 14px 0;
+    font-size: .94rem;
+    border: 1px solid transparent;
+}
+
+.alert.ok { background: #ecfdf3; color: #08643a; border-color: #b7ebc9; }
+.alert.err { background: #fef3f2; color: var(--red); border-color: #f7c9c4; }
+.alert.info { background: var(--soft); color: var(--ink); border-color: var(--line); }
+.alert a { font-weight: 700; }
+
+.field-error {
+    color: var(--red);
+    font-size: .84rem;
+    font-weight: 500;
+}
+
+/* ---- Cabeçalho: botão de saída disfarçado de link ---- */
+.inline { display: inline; margin: 0; }
+.linkish {
+    border: 0;
+    background: none;
+    padding: 8px 11px;
+    margin: 0;
+    font: 500 1.0625rem var(--fonte-texto);
+    color: var(--muted);
+    cursor: pointer;
+    border-radius: 8px;
+}
+
+.linkish:hover { color: var(--brand); background: var(--brand-soft); }
+
+/* ---- Autenticação ---- */
+.auth-card {
+    max-width: 460px;
+    margin: 0 auto;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 28px;
+    background: #fff;
+    box-shadow: 0 18px 45px rgba(11, 6, 18, .06);
+}
+
+.auth-card h1 { font-size: 1.9rem; }
+.auth-card .btn { width: 100%; text-align: center; }
+.auth-alt { margin: 16px 0 0; font-size: .92rem; color: var(--muted); }
+
+/* ---- Tabelas (site) ---- */
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: .92rem;
+}
+
+.table th,
+.table td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: middle;
+}
+
+.table th {
+    font-size: .8rem;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: var(--muted);
+    background: var(--soft);
+}
+
+.table tbody tr:last-child td { border-bottom: 0; }
+.table .right { text-align: right; }
+
+.tag {
+    display: inline-block;
+    font-size: .75rem;
+    font-weight: 700;
+    padding: 2px 9px;
+    border-radius: 99px;
+    background: var(--soft);
+    color: var(--muted);
+}
+
+.tag.ok { background: #dcfce7; color: var(--ok); }
+.tag.bad { background: #fee4e2; color: var(--red); }
+.tag.warn { background: #fef0c7; color: #8a5a00; }
+
+/* ---- Paginação ---- */
+.pager {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    margin: 20px 0 4px;
+    font-size: .9rem;
+}
+
+.pager .who { margin-right: auto; color: var(--muted); }
+.pager a,
+.pager span.page {
+    display: inline-block;
+    padding: 6px 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--ink);
+    text-decoration: none;
+}
+
+.pager a:hover { border-color: var(--brand); color: var(--brand); }
+.pager .current { background: var(--brand); border-color: var(--brand); color: #fff; font-weight: 700; }
+.pager .disabled { opacity: .45; }
+
+/* ---- Carteira ---- */
+.wcard {
+    border-radius: 18px;
+    padding: 22px;
+    color: #fff;
+    background: radial-gradient(circle at 92% 0, var(--cor-2) 0, transparent 55%), linear-gradient(135deg, var(--cor-1), var(--cor-preto));
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 26px;
+    min-height: 200px;
+}
+
+.wtop, .wbot { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.wtop b { font: 800 1.2rem var(--fonte-titulo); }
+.chipc { width: 40px; height: 30px; border-radius: 6px; background: linear-gradient(135deg, #f5d98b, #b7791f); }
+.wl { opacity: .8; font-size: .88rem; }
+.wsaldo { font: 800 clamp(1.9rem, 6vw, 2.6rem) var(--fonte-titulo); }
+.wbot { font-size: .92rem; opacity: .9; letter-spacing: .04em; }
+
+.chart { display: flex; align-items: flex-end; gap: 10px; height: 170px; border-bottom: 1px solid var(--line); padding-top: 8px; }
+.chart > div { flex: 1; height: 100%; position: relative; }
+.chart .bs { display: flex; align-items: flex-end; gap: 3px; width: 100%; height: calc(100% - 4px); }
+.chart .bs i { flex: 1; border-radius: 4px 4px 0 0; min-height: 2px; }
+.chart small { position: absolute; left: 0; right: 0; bottom: -24px; text-align: center; color: var(--muted); font-size: .78rem; }
+.leg { display: flex; gap: 16px; font-size: .85rem; color: var(--muted); margin-bottom: 8px; }
+.leg i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; }
+
+/* ---- Sala de aula ---- */
+.lesson-note { font-size: .9rem; color: var(--muted); }
+.lesson-side .les span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lesson-side .les[aria-current="true"] { font-weight: 700; }
+.next-lesson { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+/* ---- Certificado ---- */
+.cert .small { font-size: .92rem; color: var(--muted); }
+.cert-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin: 18px 0 26px; }
+
+@media print {
+    .alert, .cert-actions, footer { display: none !important; }
+    .cert { border-width: 4px; }
+}
+
+/* ---- Painel de administração: formulários e detalhes ---- */
+.admin-form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 0 16px;
+}
+
+.admin-form .wide { grid-column: 1 / -1; }
+.admin-form textarea { min-height: 110px; resize: vertical; }
+.admin-form .btn { align-self: end; margin-bottom: 12px; }
+
+.admin-table { min-width: 720px; }
+.admin-table td.wrap-cell { white-space: normal; min-width: 240px; }
+.admin-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.admin-actions form { margin: 0; }
+.admin-actions .btn { padding: 6px 12px; font-size: .85rem; }
+.admin-actions .danger { background: #fff; border: 1.5px solid #f7c9c4; color: var(--red); }
+
+.lesson-row {
+    display: grid;
+    grid-template-columns: 90px minmax(0, 1fr) minmax(0, 1.2fr) auto;
+    gap: 10px;
+    align-items: start;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.lesson-row:last-child { border-bottom: 0; }
+.lesson-row input { padding: 8px 10px; }
+.lesson-row .btns { display: flex; gap: 6px; }
+.lesson-row .btns .btn { padding: 8px 12px; font-size: .85rem; }
+
+@media (max-width: 720px) {
+    .lesson-row { grid-template-columns: 1fr; }
+    .table { display: block; overflow-x: auto; }
+    .nav { height: auto; padding: 10px 0; flex-wrap: wrap; }
+    nav { width: 100%; overflow-x: auto; }
+}

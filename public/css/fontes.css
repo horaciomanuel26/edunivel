@@ -1,0 +1,6 @@
+/* Fonte da marca: Caviar Dreams (ficheiros em assets/fonte/).
+   Para outra fonte: acrescenta aqui os @font-face e muda config.js > fonte. */
+@font-face{font-family:"Caviar Dreams";src:url("../assets/fonte/CaviarDreams.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Caviar Dreams";src:url("../assets/fonte/CaviarDreams_Italic.ttf") format("truetype");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"Caviar Dreams";src:url("../assets/fonte/CaviarDreams_Bold.ttf") format("truetype");font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:"Caviar Dreams";src:url("../assets/fonte/CaviarDreams_BoldItalic.ttf") format("truetype");font-weight:700;font-style:italic;font-display:swap}
