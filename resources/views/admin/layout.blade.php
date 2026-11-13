@@ -1,14 +1,14 @@
 @php
-    $sections = [
+    $seccoes = [
         ['label' => 'Geral', 'url' => route('admin.dashboard'), 'active' => request()->routeIs('admin.dashboard'),
          'icon' => 'M3 3h8v8H3zM13 3h8v5h-8zM13 12h8v9h-8zM3 15h8v6H3z'],
-        ['label' => 'Alunos', 'url' => route('admin.section', 'alunos'), 'active' => request()->routeIs('admin.section') && request()->route('section') === 'alunos',
+        ['label' => 'Alunos', 'url' => route('admin.section', 'alunos'), 'active' => request()->routeIs('admin.section') && request()->route('seccao') === 'alunos',
          'icon' => 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8'],
-        ['label' => 'Movimentos', 'url' => route('admin.section', 'movimentos'), 'active' => request()->routeIs('admin.section') && request()->route('section') === 'movimentos',
+        ['label' => 'Movimentos', 'url' => route('admin.section', 'movimentos'), 'active' => request()->routeIs('admin.section') && request()->route('seccao') === 'movimentos',
          'icon' => 'M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6'],
-        ['label' => 'Matrículas', 'url' => route('admin.section', 'matriculas'), 'active' => request()->routeIs('admin.section') && request()->route('section') === 'matriculas',
+        ['label' => 'Matrículas', 'url' => route('admin.section', 'matriculas'), 'active' => request()->routeIs('admin.section') && request()->route('seccao') === 'matriculas',
          'icon' => 'M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11'],
-        ['label' => 'Certificados', 'url' => route('admin.section', 'certificados'), 'active' => request()->routeIs('admin.section') && request()->route('section') === 'certificados',
+        ['label' => 'Certificados', 'url' => route('admin.section', 'certificados'), 'active' => request()->routeIs('admin.section') && request()->route('seccao') === 'certificados',
          'icon' => 'M12 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM8.2 13.9L7 23l5-3 5 3-1.2-9.1'],
         ['label' => 'Cursos', 'url' => route('admin.courses.index'), 'active' => request()->routeIs('admin.courses.*'),
          'icon' => 'M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5zM4 19.5V21h16'],
@@ -45,10 +45,10 @@
         </a>
 
         <div role="navigation" aria-label="Secções do painel">
-            @foreach ($sections as $item)
-                <a class="sb-i" href="{{ $item['url'] }}" @if ($item['active']) aria-current="page" @endif>
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="{{ $item['icon'] }}"/></svg>
-                    <span>{{ $item['label'] }}</span>
+            @foreach ($seccoes as $entrada)
+                <a class="sb-i" href="{{ $entrada['url'] }}" @if ($entrada['active']) aria-current="page" @endif>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="{{ $entrada['icon'] }}"/></svg>
+                    <span>{{ $entrada['label'] }}</span>
                 </a>
             @endforeach
         </div>

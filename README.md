@@ -51,6 +51,20 @@ O seeder imprime também o código do certificado de exemplo (muda a cada `migra
 - **Certificados**: gerados a pedido com mPDF e QR code que aponta para `/verificar/{codigo}`.
   A verificação pública consulta sempre a base de dados.
 
+## Base de dados
+
+As tabelas de negócio usam nomes em português. A tabela `users` mantém o nome padrão do Laravel (autenticação).
+
+| Tabela | Conteúdo |
+| --- | --- |
+| `users` | Contas de alunos e administradores |
+| `cursos` | Catálogo de cursos |
+| `aulas` | Aulas de cada curso |
+| `matriculas` | Matrículas/compra de cursos |
+| `progresso_aulas` | Aulas concluídas por aluno |
+| `movimentos` | Entradas e saídas da carteira |
+| `certificados` | Certificados emitidos |
+
 ## Estrutura útil
 
 - `config/brand.php` — marca, cores, textos, moeda, províncias.

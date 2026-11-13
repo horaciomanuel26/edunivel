@@ -22,11 +22,11 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
-        $destination = $request->user()->isAdmin()
+        $destino = $request->user()->isAdmin()
             ? route('admin.dashboard')
             : route('meus');
 
-        return redirect()->intended($destination);
+        return redirect()->intended($destino);
     }
 
     public function destroy(Request $request): RedirectResponse

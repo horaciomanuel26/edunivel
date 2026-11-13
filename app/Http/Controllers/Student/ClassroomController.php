@@ -9,91 +9,90 @@ use App\Models\Lesson;
 use App\Models\LessonProgress;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Collection;
 use Illuminate\View\View;
 
 class ClassroomController extends Controller
 {
-    public function show(Request $request, Course $course): View
+    public function show(Request $request, Course $curso): View
     {
-        $enrollment = $this->enrollment($course);
+        $matricula = $this->matricula($curso);
 
-        $course->load('lessons');
-        $lessons = $course->lessons;
+        $curso->load('lessons');
+        $aulas = $curso->lessons;
 
-        abort_if($lessons->isEmpty(), 404, 'Este curso ainda não tem aulas.');
+        abort_if($aulas->isEmpty(), 404, 'Este curso ainda não tem aulas.');
 
-        $lesson = $lessons->firstWhere('id', (int) $request->query('aula')) ?? $lessons->first();
+        $aula = $aulas->firstWhere('id', (int) $request->query('aula')) ?? $aulas->first();
 
-        $completed = LessonProgress::query()
+        $concluidas = LessonProgress::query()
             ->where('user_id', $request->user()->id)
-            ->whereIn('lesson_id', $lessons->pluck('id'))
+            ->whereIn('lesson_id', $aulas->pluck('id'))
             ->pluck('lesson_id')
             ->map(fn ($id) => (int) $id)
             ->all();
 
-        $percent = (int) round(count($completed) / $lessons->count() * 100);
-        $position = $lessons->search(fn (Lesson $item) => $item->id === $lesson->id);
-        $next = $lessons->get($position + 1);
+        $percentagem = (int) round(count($concluidas) / $aulas->count() * 100);
+        $posicao = $aulas->search(fn (Lesson $item) => $item->id === $aula->id);
+        $proxima = $aulas->get($posicao + 1);
 
         return view('student.classroom', [
-            'course' => $course,
-            'lessons' => $lessons,
-            'lesson' => $lesson,
-            'completed' => $completed,
-            'percent' => $percent,
-            'next' => $next,
-            'enrollment' => $enrollment,
+            'curso' => $curso,
+            'aulas' => $aulas,
+            'aula' => $aula,
+            'concluidas' => $concluidas,
+            'percentagem' => $percentagem,
+            'proxima' => $proxima,
+            'matricula' => $matricula,
         ]);
     }
 
-    public function toggle(Request $request, Course $course, Lesson $lesson): RedirectResponse
+    public function toggle(Request $request, Course $curso, Lesson $aula): RedirectResponse
     {
-        abort_unless((int) $lesson->course_id === (int) $course->id, 404);
+        abort_unless((int) $aula->course_id === (int) $curso->id, 404);
 
-        $this->enrollment($course);
+        $this->matricula($curso);
 
-        $existing = LessonProgress::query()
+        $existente = LessonProgress::query()
             ->where('user_id', $request->user()->id)
-            ->where('lesson_id', $lesson->id)
+            ->where('lesson_id', $aula->id)
             ->first();
 
-        $lessons = $course->lessons()->get();
-        $position = $lessons->search(fn (Lesson $item) => $item->id === $lesson->id);
-        $target = $lesson;
+        $aulas = $curso->lessons()->get();
+        $posicao = $aulas->search(fn (Lesson $item) => $item->id === $aula->id);
+        $destino = $aula;
 
-        if ($existing) {
-            $existing->delete();
-            $message = 'Aula desmarcada.';
+        if ($existente) {
+            $existente->delete();
+            $mensagem = 'Aula desmarcada.';
         } else {
             LessonProgress::create([
                 'user_id' => $request->user()->id,
-                'lesson_id' => $lesson->id,
+                'lesson_id' => $aula->id,
                 'completed_at' => now(),
             ]);
-            $message = 'Aula marcada como concluída.';
+            $mensagem = 'Aula marcada como concluída.';
 
             // Avança automaticamente para a próxima aula, se existir.
-            $next = $lessons->get($position + 1);
-            if ($next) {
-                $target = $next;
+            $proxima = $aulas->get($posicao + 1);
+            if ($proxima) {
+                $destino = $proxima;
             }
         }
 
         return redirect()
-            ->route('classroom', ['course' => $course, 'aula' => $target->id])
-            ->with('status', $message);
+            ->route('classroom', ['curso' => $curso, 'aula' => $destino->id])
+            ->with('status', $mensagem);
     }
 
-    private function enrollment(Course $course): Enrollment
+    private function matricula(Course $curso): Enrollment
     {
-        $enrollment = Enrollment::query()
+        $matricula = Enrollment::query()
             ->where('user_id', auth()->id())
-            ->where('course_id', $course->id)
+            ->where('course_id', $curso->id)
             ->first();
 
-        abort_unless($enrollment, 403, 'Precisas de comprar este curso para entrar na sala de aula.');
+        abort_unless($matricula, 403, 'Precisas de comprar este curso para entrar na sala de aula.');
 
-        return $enrollment;
+        return $matricula;
     }
 }

@@ -13,48 +13,48 @@ use Illuminate\Support\Facades\DB;
 
 class PurchaseController extends Controller
 {
-    public function store(Request $request, Course $course): RedirectResponse
+    public function store(Request $request, Course $curso): RedirectResponse
     {
-        abort_unless($course->active, 404);
+        abort_unless($curso->active, 404);
 
-        $user = $request->user();
+        $utilizador = $request->user();
 
-        if (Enrollment::where('user_id', $user->id)->where('course_id', $course->id)->exists()) {
-            return redirect()->route('classroom', $course)->with('status', 'Já estás inscrito neste curso.');
+        if (Enrollment::where('user_id', $utilizador->id)->where('course_id', $curso->id)->exists()) {
+            return redirect()->route('classroom', $curso)->with('status', 'Já estás inscrito neste curso.');
         }
 
-        if ((float) $user->balance < (float) $course->price) {
-            $missing = (float) $course->price - (float) $user->balance;
+        if ((float) $utilizador->balance < (float) $curso->price) {
+            $falta = (float) $curso->price - (float) $utilizador->balance;
 
-            return redirect()->route('courses.show', $course)
-                ->with('error', 'Saldo insuficiente. Faltam '.kz($missing).'. Carrega a tua carteira para continuar.');
+            return redirect()->route('courses.show', $curso)
+                ->with('error', 'Saldo insuficiente. Faltam '.kz($falta).'. Carrega a tua carteira para continuar.');
         }
 
-        DB::transaction(function () use ($user, $course) {
-            $locked = User::query()->whereKey($user->id)->lockForUpdate()->firstOrFail();
-            $locked->decrement('balance', $course->price);
+        DB::transaction(function () use ($utilizador, $curso) {
+            $bloqueado = User::query()->whereKey($utilizador->id)->lockForUpdate()->firstOrFail();
+            $bloqueado->decrement('balance', $curso->price);
 
             Enrollment::create([
-                'user_id' => $locked->id,
-                'course_id' => $course->id,
-                'price_paid' => $course->price,
+                'user_id' => $bloqueado->id,
+                'course_id' => $curso->id,
+                'price_paid' => $curso->price,
                 'enrolled_at' => now(),
             ]);
 
-            if ((float) $course->price > 0) {
+            if ((float) $curso->price > 0) {
                 Transaction::create([
-                    'user_id' => $locked->id,
-                    'course_id' => $course->id,
+                    'user_id' => $bloqueado->id,
+                    'course_id' => $curso->id,
                     'type' => 'compra',
-                    'amount' => $course->price,
-                    'description' => $course->title,
+                    'amount' => $curso->price,
+                    'description' => $curso->title,
                     'method' => config('brand.wallet'),
                     'status' => 'concluido',
                 ]);
             }
         });
 
-        return redirect()->route('classroom', $course)
+        return redirect()->route('classroom', $curso)
             ->with('status', 'Compra concluída. Bom estudo!');
     }
 }

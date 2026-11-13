@@ -8,11 +8,11 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('certificates', function (Blueprint $table) {
+        Schema::create('certificados', function (Blueprint $table) {
             $table->id();
             $table->string('code')->unique();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('course_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('course_id')->constrained('cursos')->cascadeOnDelete();
             $table->string('student_name');
             $table->timestamp('issued_at')->useCurrent();
             $table->timestamps();
@@ -23,6 +23,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('certificates');
+        Schema::dropIfExists('certificados');
     }
 };

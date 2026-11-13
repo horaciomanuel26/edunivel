@@ -9,14 +9,14 @@ use Illuminate\View\View;
 
 class VerificationController extends Controller
 {
-    public function show(Request $request, ?string $code = null): View
+    public function show(Request $request, ?string $codigo = null): View
     {
-        $code = Str::upper(trim((string) ($code ?? $request->query('cod', ''))));
+        $codigo = Str::upper(trim((string) ($codigo ?? $request->query('cod', ''))));
 
-        $certificate = $code !== ''
-            ? Certificate::query()->with(['course', 'user'])->where('code', $code)->first()
+        $certificado = $codigo !== ''
+            ? Certificate::query()->with(['course', 'user'])->where('code', $codigo)->first()
             : null;
 
-        return view('verify', compact('code', 'certificate'));
+        return view('verify', compact('codigo', 'certificado'));
     }
 }

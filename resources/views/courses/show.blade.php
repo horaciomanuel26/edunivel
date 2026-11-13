@@ -1,25 +1,25 @@
 @extends('layouts.site')
 
-@section('title', $course->title)
+@section('title', $curso->title)
 
 @section('content')
     <div class="wrap">
-        <p class="meta"><a href="{{ route('courses.index') }}">Todos os cursos</a> / {{ $course->category }}</p>
-        <h1>{{ $course->title }}</h1>
+        <p class="meta"><a href="{{ route('courses.index') }}">Todos os cursos</a> / {{ $curso->category }}</p>
+        <h1>{{ $curso->title }}</h1>
         <p class="sub">
-            Formador: {{ $course->instructor }} · {{ $course->lessons->count() }} aulas · {{ $course->hours }} h · Certificado incluído
+            Formador: {{ $curso->instructor }} · {{ $curso->lessons->count() }} aulas · {{ $curso->hours }} h · Certificado incluído
         </p>
 
         <div class="course">
             <div class="panel">
                 <h2>Conteúdo do curso</h2>
-                <p class="meta" style="margin-top:-4px">{{ $course->description }}</p>
+                <p class="meta" style="margin-top:-4px">{{ $curso->description }}</p>
 
-                @forelse ($course->lessons as $lesson)
+                @forelse ($curso->lessons as $aula)
                     <div class="row">
-                        <span>{{ $loop->iteration }}. {{ $lesson->title }}</span>
-                        @if ($enrollment)
-                            <a class="meta" href="{{ route('classroom', ['course' => $course, 'aula' => $lesson->id]) }}">Abrir</a>
+                        <span>{{ $loop->iteration }}. {{ $aula->title }}</span>
+                        @if ($matricula)
+                            <a class="meta" href="{{ route('classroom', ['curso' => $curso, 'aula' => $aula->id]) }}">Abrir</a>
                         @else
                             <span class="meta">Bloqueada</span>
                         @endif
@@ -30,30 +30,30 @@
             </div>
 
             <aside class="panel">
-                <div class="saldo">{{ kz($course->price) }}</div>
+                <div class="saldo">{{ kz($curso->price) }}</div>
 
                 @auth
-                    @if ($enrollment)
+                    @if ($matricula)
                         <p class="meta">Já tens este curso. Continua de onde paraste.</p>
-                        <div class="bar" style="margin-bottom:8px"><i style="width:{{ $percent }}%"></i></div>
-                        <p class="pct">{{ $percent }}% concluído</p>
-                        <a class="btn" href="{{ route('classroom', $course) }}" style="width:100%;text-align:center">Ir para a sala de aula</a>
-                        @if ($percent === 100)
-                            <a class="btn ghost" href="{{ route('certificates.show', $course) }}" style="width:100%;text-align:center;margin-top:8px">Ver certificado</a>
+                        <div class="bar" style="margin-bottom:8px"><i style="width:{{ $percentagem }}%"></i></div>
+                        <p class="pct">{{ $percentagem }}% concluído</p>
+                        <a class="btn" href="{{ route('classroom', $curso) }}" style="width:100%;text-align:center">Ir para a sala de aula</a>
+                        @if ($percentagem === 100)
+                            <a class="btn ghost" href="{{ route('certificates.show', $curso) }}" style="width:100%;text-align:center;margin-top:8px">Ver certificado</a>
                         @endif
                     @else
                         <p class="meta">
                             Saldo na carteira: <strong>{{ kz(auth()->user()->balance) }}</strong>
                         </p>
 
-                        @if ((float) auth()->user()->balance < (float) $course->price)
+                        @if ((float) auth()->user()->balance < (float) $curso->price)
                             <div class="alert info">
-                                Falta {{ kz((float) $course->price - (float) auth()->user()->balance) }}.
+                                Falta {{ kz((float) $curso->price - (float) auth()->user()->balance) }}.
                                 <a href="{{ route('wallet') }}">Carregar a carteira</a>
                             </div>
                         @endif
 
-                        <form method="POST" action="{{ route('courses.buy', $course) }}">
+                        <form method="POST" action="{{ route('courses.buy', $curso) }}">
                             @csrf
                             <button class="btn" type="submit" style="width:100%">Comprar com a carteira</button>
                         </form>
@@ -66,16 +66,16 @@
             </aside>
         </div>
 
-        @if ($related->isNotEmpty())
+        @if ($relacionados->isNotEmpty())
             <h2 style="margin-top:36px">Também podes gostar</h2>
             <div class="grid">
-                @foreach ($related as $item)
-                    <a class="card" href="{{ route('courses.show', $item) }}">
-                        <div class="cover">{{ $item->category }}</div>
+                @foreach ($relacionados as $relacionado)
+                    <a class="card" href="{{ route('courses.show', $relacionado) }}">
+                        <div class="cover">{{ $relacionado->category }}</div>
                         <div class="cb">
-                            <h3>{{ $item->title }}</h3>
-                            <span class="meta">{{ $item->instructor }} · {{ $item->lessons_count }} aulas · {{ $item->hours }} h</span>
-                            <span class="price">{{ kz($item->price) }}</span>
+                            <h3>{{ $relacionado->title }}</h3>
+                            <span class="meta">{{ $relacionado->instructor }} · {{ $relacionado->lessons_count }} aulas · {{ $relacionado->hours }} h</span>
+                            <span class="price">{{ kz($relacionado->price) }}</span>
                         </div>
                     </a>
                 @endforeach

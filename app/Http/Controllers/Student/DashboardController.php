@@ -11,38 +11,38 @@ class DashboardController extends Controller
 {
     public function index(): View
     {
-        $user = auth()->user();
+        $utilizador = auth()->user();
 
-        $enrollments = Enrollment::query()
+        $matriculas = Enrollment::query()
             ->with(['course.lessons'])
-            ->where('user_id', $user->id)
+            ->where('user_id', $utilizador->id)
             ->orderByDesc('enrolled_at')
             ->get()
-            ->each(function (Enrollment $enrollment) {
-                $enrollment->percent = $enrollment->progressPercent();
+            ->each(function (Enrollment $matricula) {
+                $matricula->percent = $matricula->progressPercent();
             });
 
-        $inProgress = $enrollments->filter(fn (Enrollment $e) => $e->percent < 100)->values();
-        $finished = $enrollments->filter(fn (Enrollment $e) => $e->percent === 100)->values();
+        $emAndamento = $matriculas->filter(fn (Enrollment $matricula) => $matricula->percent < 100)->values();
+        $concluidos = $matriculas->filter(fn (Enrollment $matricula) => $matricula->percent === 100)->values();
 
-        $certificates = Certificate::query()
+        $certificados = Certificate::query()
             ->with('course')
-            ->where('user_id', $user->id)
+            ->where('user_id', $utilizador->id)
             ->latest('issued_at')
             ->get();
 
-        $continue = $inProgress->sortByDesc('percent')->first();
+        $continuar = $emAndamento->sortByDesc('percent')->first();
 
-        $lessonsDone = $user->lessonProgress()->count();
+        $aulasVistas = $utilizador->lessonProgress()->count();
 
         return view('student.meus', [
-            'user' => $user,
-            'enrollments' => $enrollments,
-            'inProgress' => $inProgress,
-            'finished' => $finished,
-            'certificates' => $certificates,
-            'continue' => $continue,
-            'lessonsDone' => $lessonsDone,
+            'utilizador' => $utilizador,
+            'matriculas' => $matriculas,
+            'emAndamento' => $emAndamento,
+            'concluidos' => $concluidos,
+            'certificados' => $certificados,
+            'continuar' => $continuar,
+            'aulasVistas' => $aulasVistas,
         ]);
     }
 }

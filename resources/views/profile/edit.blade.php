@@ -20,30 +20,30 @@
 
                 @if ($errors->any())
                     <div class="alert err">
-                        @foreach ($errors->all() as $error)
-                            <div>{{ $error }}</div>
+                        @foreach ($errors->all() as $erro)
+                            <div>{{ $erro }}</div>
                         @endforeach
                     </div>
                 @endif
 
                 <label>Nome completo
-                    <input type="text" name="name" value="{{ old('name', $user->name) }}" required autocomplete="name">
+                    <input type="text" name="name" value="{{ old('name', $utilizador->name) }}" required autocomplete="name">
                 </label>
 
                 <label>Telefone
-                    <input type="tel" name="phone" value="{{ old('phone', $user->phone) }}" required autocomplete="tel">
+                    <input type="tel" name="phone" value="{{ old('phone', $utilizador->phone) }}" required autocomplete="tel">
                 </label>
 
                 <label>Província
                     <select name="province">
                         <option value="">Escolher…</option>
-                        @foreach (brand('provinces') as $province)
-                            <option value="{{ $province }}" @selected(old('province', $user->province) === $province)>{{ $province }}</option>
+                        @foreach (brand('provinces') as $provincia)
+                            <option value="{{ $provincia }}" @selected(old('province', $utilizador->province) === $provincia)>{{ $provincia }}</option>
                         @endforeach
                     </select>
                 </label>
 
-                <p class="meta">Saldo atual: <strong>{{ kz($user->balance) }}</strong></p>
+                <p class="meta">Saldo atual: <strong>{{ kz($utilizador->balance) }}</strong></p>
 
                 <button class="btn" type="submit">Guardar alterações</button>
             </form>
@@ -57,8 +57,8 @@
 
                     @if ($errors->updatePassword->any())
                         <div class="alert err">
-                            @foreach ($errors->updatePassword->all() as $error)
-                                <div>{{ $error }}</div>
+                            @foreach ($errors->updatePassword->all() as $erro)
+                                <div>{{ $erro }}</div>
                             @endforeach
                         </div>
                     @endif
@@ -88,8 +88,8 @@
 
                     @if ($errors->userDeletion->any())
                         <div class="alert err">
-                            @foreach ($errors->userDeletion->all() as $error)
-                                <div>{{ $error }}</div>
+                            @foreach ($errors->userDeletion->all() as $erro)
+                                <div>{{ $erro }}</div>
                             @endforeach
                         </div>
                     @endif

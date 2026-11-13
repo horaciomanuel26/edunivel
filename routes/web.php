@@ -22,9 +22,9 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
 Route::get('/cursos', [CourseController::class, 'index'])->name('courses.index');
-Route::get('/cursos/{course}', [CourseController::class, 'show'])->name('courses.show');
+Route::get('/cursos/{curso}', [CourseController::class, 'show'])->name('courses.show');
 
-Route::get('/verificar/{code?}', [VerificationController::class, 'show'])->name('certificates.verify');
+Route::get('/verificar/{codigo?}', [VerificationController::class, 'show'])->name('certificates.verify');
 
 /*
 |--------------------------------------------------------------------------
@@ -38,13 +38,13 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::get('/carteira', [WalletController::class, 'index'])->name('wallet');
     Route::post('/carteira', [WalletController::class, 'topUp'])->name('wallet.topup');
 
-    Route::post('/cursos/{course}/comprar', [PurchaseController::class, 'store'])->name('courses.buy');
+    Route::post('/cursos/{curso}/comprar', [PurchaseController::class, 'store'])->name('courses.buy');
 
-    Route::get('/sala/{course}', [ClassroomController::class, 'show'])->name('classroom');
-    Route::post('/sala/{course}/aula/{lesson}', [ClassroomController::class, 'toggle'])->name('classroom.toggle');
+    Route::get('/sala/{curso}', [ClassroomController::class, 'show'])->name('classroom');
+    Route::post('/sala/{curso}/aula/{aula}', [ClassroomController::class, 'toggle'])->name('classroom.toggle');
 
-    Route::get('/certificado/{course}', [CertificateController::class, 'show'])->name('certificates.show');
-    Route::get('/certificado/{course}/pdf', [CertificateController::class, 'pdf'])->name('certificates.pdf');
+    Route::get('/certificado/{curso}', [CertificateController::class, 'show'])->name('certificates.show');
+    Route::get('/certificado/{curso}/pdf', [CertificateController::class, 'pdf'])->name('certificates.pdf');
 
     Route::get('/perfil', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/perfil', [ProfileController::class, 'update'])->name('profile.update');
@@ -55,7 +55,7 @@ Route::middleware(['auth', 'active'])->group(function () {
 |--------------------------------------------------------------------------
 | Área de administração
 |--------------------------------------------------------------------------
-| As rotas de cursos são declaradas antes do "catch-all" /admin/{section},
+| As rotas de cursos são declaradas antes do "catch-all" /admin/{seccao},
 | para que /admin/cursos não seja interpretado como uma secção.
 */
 
@@ -68,20 +68,20 @@ Route::middleware(['auth', 'active', 'admin'])
         Route::get('/cursos', [AdminCourseController::class, 'index'])->name('courses.index');
         Route::get('/cursos/novo', [AdminCourseController::class, 'create'])->name('courses.create');
         Route::post('/cursos', [AdminCourseController::class, 'store'])->name('courses.store');
-        Route::get('/cursos/{course}/editar', [AdminCourseController::class, 'edit'])->name('courses.edit');
-        Route::put('/cursos/{course}', [AdminCourseController::class, 'update'])->name('courses.update');
-        Route::delete('/cursos/{course}', [AdminCourseController::class, 'destroy'])->name('courses.destroy');
+        Route::get('/cursos/{curso}/editar', [AdminCourseController::class, 'edit'])->name('courses.edit');
+        Route::put('/cursos/{curso}', [AdminCourseController::class, 'update'])->name('courses.update');
+        Route::delete('/cursos/{curso}', [AdminCourseController::class, 'destroy'])->name('courses.destroy');
 
-        Route::post('/cursos/{course}/aulas', [AdminCourseController::class, 'storeLesson'])->name('lessons.store');
-        Route::put('/cursos/{course}/aulas/{lesson}', [AdminCourseController::class, 'updateLesson'])->name('lessons.update');
-        Route::delete('/cursos/{course}/aulas/{lesson}', [AdminCourseController::class, 'destroyLesson'])->name('lessons.destroy');
+        Route::post('/cursos/{curso}/aulas', [AdminCourseController::class, 'storeLesson'])->name('lessons.store');
+        Route::put('/cursos/{curso}/aulas/{aula}', [AdminCourseController::class, 'updateLesson'])->name('lessons.update');
+        Route::delete('/cursos/{curso}/aulas/{aula}', [AdminCourseController::class, 'destroyLesson'])->name('lessons.destroy');
 
-        Route::get('/relatorios/{report}', [AdminController::class, 'pdf'])->name('pdf');
+        Route::get('/relatorios/{relatorio}', [AdminController::class, 'pdf'])->name('pdf');
 
-        Route::get('/{section}', [AdminController::class, 'section'])->name('section');
-        Route::get('/{section}/csv', [AdminController::class, 'csv'])->name('csv');
+        Route::get('/{seccao}', [AdminController::class, 'section'])->name('section');
+        Route::get('/{seccao}/csv', [AdminController::class, 'csv'])->name('csv');
 
-        Route::post('/alunos/{user}/estado', [AdminController::class, 'toggleStatus'])->name('students.status');
+        Route::post('/alunos/{aluno}/estado', [AdminController::class, 'toggleStatus'])->name('students.status');
     });
 
 require __DIR__.'/auth.php';

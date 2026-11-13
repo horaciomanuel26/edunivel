@@ -13,44 +13,44 @@ use Illuminate\View\View;
 
 class CertificateController extends Controller
 {
-    public function show(Course $course): View|RedirectResponse
+    public function show(Course $curso): View|RedirectResponse
     {
-        $enrollment = $this->completedEnrollment($course);
+        $matricula = $this->matriculaConcluida($curso);
 
-        if (! $enrollment) {
-            return redirect()->route('classroom', $course)
+        if (! $matricula) {
+            return redirect()->route('classroom', $curso)
                 ->with('error', 'Conclui todas as aulas para desbloquear o certificado.');
         }
 
-        $certificate = Certificate::forEnrollment($enrollment)->load(['course', 'user']);
+        $certificado = Certificate::forEnrollment($matricula)->load(['course', 'user']);
 
-        return view('student.certificate', compact('certificate', 'enrollment'));
+        return view('student.certificate', compact('certificado', 'matricula'));
     }
 
-    public function pdf(Course $course, PdfService $pdf): Response|RedirectResponse
+    public function pdf(Course $curso, PdfService $servicoPdf): Response|RedirectResponse
     {
-        $enrollment = $this->completedEnrollment($course);
+        $matricula = $this->matriculaConcluida($curso);
 
-        if (! $enrollment) {
-            return redirect()->route('classroom', $course)
+        if (! $matricula) {
+            return redirect()->route('classroom', $curso)
                 ->with('error', 'Conclui todas as aulas para desbloquear o certificado.');
         }
 
-        $certificate = Certificate::forEnrollment($enrollment)->load(['course', 'user']);
+        $certificado = Certificate::forEnrollment($matricula)->load(['course', 'user']);
 
-        return $pdf->certificate($certificate);
+        return $servicoPdf->certificate($certificado);
     }
 
-    private function completedEnrollment(Course $course): ?Enrollment
+    private function matriculaConcluida(Course $curso): ?Enrollment
     {
-        $enrollment = Enrollment::query()
+        $matricula = Enrollment::query()
             ->with(['course.lessons', 'user'])
             ->where('user_id', auth()->id())
-            ->where('course_id', $course->id)
+            ->where('course_id', $curso->id)
             ->first();
 
-        abort_unless($enrollment, 403, 'Precisas de comprar este curso para emitir o certificado.');
+        abort_unless($matricula, 403, 'Precisas de comprar este curso para emitir o certificado.');
 
-        return $enrollment->progressPercent() === 100 ? $enrollment : null;
+        return $matricula->progressPercent() === 100 ? $matricula : null;
     }
 }

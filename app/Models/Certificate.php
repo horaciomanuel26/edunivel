@@ -8,6 +8,8 @@ use Illuminate\Support\Str;
 
 class Certificate extends Model
 {
+    protected $table = 'certificados';
+
     protected $fillable = ['code', 'user_id', 'course_id', 'student_name', 'issued_at'];
 
     protected function casts(): array

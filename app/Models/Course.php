@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Course extends Model
 {
+    protected $table = 'cursos';
+
     protected $fillable = [
         'slug',
         'title',

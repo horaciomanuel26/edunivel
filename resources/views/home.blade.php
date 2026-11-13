@@ -38,13 +38,13 @@
 
             <h2>Cursos em destaque</h2>
             <div class="grid">
-                @forelse ($courses as $course)
-                    <a class="card" href="{{ route('courses.show', $course) }}">
-                        <div class="cover">{{ $course->category }}</div>
+                @forelse ($cursos as $curso)
+                    <a class="card" href="{{ route('courses.show', $curso) }}">
+                        <div class="cover">{{ $curso->category }}</div>
                         <div class="cb">
-                            <h3>{{ $course->title }}</h3>
-                            <span class="meta">{{ $course->instructor }} · {{ $course->lessons_count }} aulas · {{ $course->hours }} h</span>
-                            <span class="price">{{ kz($course->price) }}</span>
+                            <h3>{{ $curso->title }}</h3>
+                            <span class="meta">{{ $curso->instructor }} · {{ $curso->lessons_count }} aulas · {{ $curso->hours }} h</span>
+                            <span class="price">{{ kz($curso->price) }}</span>
                         </div>
                     </a>
                 @empty

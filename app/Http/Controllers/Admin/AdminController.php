@@ -18,77 +18,76 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class AdminController extends Controller
 {
-    private const SECTIONS = ['alunos', 'movimentos', 'matriculas', 'certificados'];
+    private const SECCOES = ['alunos', 'movimentos', 'matriculas', 'certificados'];
 
     public function dashboard(): View
     {
-        $students = User::students()->count();
-        $suspended = User::students()->where('status', 'suspenso')->count();
-        $enrollments = Enrollment::count();
-        $certificates = Certificate::count();
-        $revenue = (float) Transaction::completed()->where('type', 'compra')->sum('amount');
-        $topUps = (float) Transaction::completed()->where('type', 'carga')->sum('amount');
-        $purchases = Transaction::completed()->where('type', 'compra')->count();
-        $wallet = (float) User::students()->sum('balance');
-        $pending = Transaction::where('status', '!=', 'concluido')->count();
+        $alunos = User::students()->count();
+        $suspensos = User::students()->where('status', 'suspenso')->count();
+        $matriculas = Enrollment::count();
+        $certificados = Certificate::count();
+        $receita = (float) Transaction::completed()->where('type', 'compra')->sum('amount');
+        $carregamentos = (float) Transaction::completed()->where('type', 'carga')->sum('amount');
+        $carteiras = (float) User::students()->sum('balance');
+        $pendentes = Transaction::where('status', '!=', 'concluido')->count();
 
-        $totalLessons = Lesson::query()
+        $totalAulas = Lesson::query()
             ->select('course_id', DB::raw('count(*) as total'))
             ->groupBy('course_id')
             ->pluck('total', 'course_id');
 
-        $done = DB::table('lesson_progress')
-            ->join('lessons', 'lessons.id', '=', 'lesson_progress.lesson_id')
-            ->select('lesson_progress.user_id', 'lessons.course_id', DB::raw('count(*) as done'))
-            ->groupBy('lesson_progress.user_id', 'lessons.course_id')
+        $concluidas = DB::table('progresso_aulas')
+            ->join('aulas', 'aulas.id', '=', 'progresso_aulas.lesson_id')
+            ->select('progresso_aulas.user_id', 'aulas.course_id', DB::raw('count(*) as done'))
+            ->groupBy('progresso_aulas.user_id', 'aulas.course_id')
             ->get()
-            ->keyBy(fn ($row) => $row->user_id.'|'.$row->course_id);
+            ->keyBy(fn ($linha) => $linha->user_id.'|'.$linha->course_id);
 
-        $finished = Enrollment::query()->get(['user_id', 'course_id'])->filter(function ($enrollment) use ($done, $totalLessons) {
-            $doneCount = (int) ($done[$enrollment->user_id.'|'.$enrollment->course_id]->done ?? 0);
-            $total = (int) ($totalLessons[$enrollment->course_id] ?? 0);
+        $terminadas = Enrollment::query()->get(['user_id', 'course_id'])->filter(function ($matricula) use ($concluidas, $totalAulas) {
+            $totalConcluidas = (int) ($concluidas[$matricula->user_id.'|'.$matricula->course_id]->done ?? 0);
+            $total = (int) ($totalAulas[$matricula->course_id] ?? 0);
 
-            return $total > 0 && $doneCount >= $total;
+            return $total > 0 && $totalConcluidas >= $total;
         })->count();
 
-        $kpis = [
-            ['value' => $students, 'label' => 'Alunos ('.$suspended.' suspensos)'],
-            ['value' => $enrollments, 'label' => 'Matrículas'],
-            ['value' => kz($revenue), 'label' => 'Receita em cursos'],
-            ['value' => kz($topUps), 'label' => 'Carregamentos'],
-            ['value' => $enrollments ? round($finished / $enrollments * 100).'%' : '—', 'label' => 'Taxa de conclusão'],
-            ['value' => $certificates, 'label' => 'Certificados emitidos'],
-            ['value' => kz($wallet), 'label' => 'Saldo nas carteiras'],
-            ['value' => $pending, 'label' => 'Pagamentos pendentes/falhados'],
+        $indicadores = [
+            ['value' => $alunos, 'label' => 'Alunos ('.$suspensos.' suspensos)'],
+            ['value' => $matriculas, 'label' => 'Matrículas'],
+            ['value' => kz($receita), 'label' => 'Receita em cursos'],
+            ['value' => kz($carregamentos), 'label' => 'Carregamentos'],
+            ['value' => $matriculas ? round($terminadas / $matriculas * 100).'%' : '—', 'label' => 'Taxa de conclusão'],
+            ['value' => $certificados, 'label' => 'Certificados emitidos'],
+            ['value' => kz($carteiras), 'label' => 'Saldo nas carteiras'],
+            ['value' => $pendentes, 'label' => 'Pagamentos pendentes/falhados'],
         ];
 
-        $months = collect(range(5, 0))->map(fn (int $i) => now()->startOfMonth()->subMonths($i));
-        $start = $months->first();
+        $meses = collect(range(5, 0))->map(fn (int $i) => now()->startOfMonth()->subMonths($i));
+        $inicio = $meses->first();
 
-        $revenueByMonth = Transaction::completed()->where('type', 'compra')
-            ->where('created_at', '>=', $start)->get(['amount', 'created_at'])
-            ->groupBy(fn ($transaction) => $transaction->created_at->format('Y-m'))
-            ->map(fn ($group) => (float) $group->sum('amount'));
+        $receitaPorMes = Transaction::completed()->where('type', 'compra')
+            ->where('created_at', '>=', $inicio)->get(['amount', 'created_at'])
+            ->groupBy(fn ($movimento) => $movimento->created_at->format('Y-m'))
+            ->map(fn ($grupo) => (float) $grupo->sum('amount'));
 
-        $topUpByMonth = Transaction::completed()->where('type', 'carga')
-            ->where('created_at', '>=', $start)->get(['amount', 'created_at'])
-            ->groupBy(fn ($transaction) => $transaction->created_at->format('Y-m'))
-            ->map(fn ($group) => (float) $group->sum('amount'));
+        $carregamentosPorMes = Transaction::completed()->where('type', 'carga')
+            ->where('created_at', '>=', $inicio)->get(['amount', 'created_at'])
+            ->groupBy(fn ($movimento) => $movimento->created_at->format('Y-m'))
+            ->map(fn ($grupo) => (float) $grupo->sum('amount'));
 
-        $studentsByMonth = User::students()->where('created_at', '>=', $start)->get(['created_at'])
-            ->groupBy(fn ($user) => $user->created_at->format('Y-m'))
+        $alunosPorMes = User::students()->where('created_at', '>=', $inicio)->get(['created_at'])
+            ->groupBy(fn ($utilizador) => $utilizador->created_at->format('Y-m'))
             ->map->count();
 
-        $monthly = $months->map(fn ($month) => [
-            'label' => $month->locale('pt')->translatedFormat('M/y'),
-            'revenue' => $revenueByMonth[$month->format('Y-m')] ?? 0,
-            'topups' => $topUpByMonth[$month->format('Y-m')] ?? 0,
-            'students' => $studentsByMonth[$month->format('Y-m')] ?? 0,
+        $mensal = $meses->map(fn ($mes) => [
+            'label' => $mes->locale('pt')->translatedFormat('M/y'),
+            'revenue' => $receitaPorMes[$mes->format('Y-m')] ?? 0,
+            'topups' => $carregamentosPorMes[$mes->format('Y-m')] ?? 0,
+            'students' => $alunosPorMes[$mes->format('Y-m')] ?? 0,
         ]);
 
-        $chartMax = max(1, $monthly->max(fn ($row) => max($row['revenue'], $row['topups'])));
+        $maximoGrafico = max(1, $mensal->max(fn ($linha) => max($linha['revenue'], $linha['topups'])));
 
-        $topCourses = Enrollment::query()
+        $cursosTop = Enrollment::query()
             ->select('course_id', DB::raw('count(*) as total'))
             ->with('course')
             ->groupBy('course_id')
@@ -96,7 +95,7 @@ class AdminController extends Controller
             ->take(6)
             ->get();
 
-        $topProvinces = User::students()
+        $provinciasTop = User::students()
             ->select('province', DB::raw('count(*) as total'))
             ->whereNotNull('province')
             ->groupBy('province')
@@ -104,7 +103,7 @@ class AdminController extends Controller
             ->take(8)
             ->get();
 
-        $topStudents = Transaction::completed()
+        $alunosTop = Transaction::completed()
             ->where('type', 'compra')
             ->select('user_id', DB::raw('sum(amount) as total'))
             ->with('user')
@@ -113,230 +112,230 @@ class AdminController extends Controller
             ->take(6)
             ->get();
 
-        $statusDist = Transaction::query()
+        $distribuicaoEstados = Transaction::query()
             ->select('status', DB::raw('count(*) as total'))
             ->groupBy('status')
             ->pluck('total', 'status');
 
-        $recent = Transaction::query()->with(['user', 'course'])->latest()->take(8)->get();
+        $recentes = Transaction::query()->with(['user', 'course'])->latest()->take(8)->get();
 
         return view('admin.dashboard', compact(
-            'kpis', 'monthly', 'chartMax', 'topCourses', 'topProvinces', 'topStudents',
-            'statusDist', 'recent', 'pending'
+            'indicadores', 'mensal', 'maximoGrafico', 'cursosTop', 'provinciasTop', 'alunosTop',
+            'distribuicaoEstados', 'recentes', 'pendentes'
         ));
     }
 
-    public function section(Request $request, string $section): View
+    public function section(Request $request, string $seccao): View
     {
-        abort_unless(in_array($section, self::SECTIONS, true), 404);
+        abort_unless(in_array($seccao, self::SECCOES, true), 404);
 
-        $filters = $this->filters($request);
-        $rows = $this->query($section, $filters)->paginate(25)->withQueryString();
+        $filtros = $this->filtros($request);
+        $linhas = $this->consulta($seccao, $filtros)->paginate(25)->withQueryString();
 
         return view('admin.section', [
-            'section' => $section,
-            'rows' => $rows,
-            'filters' => $filters,
-            'summary' => $this->summary($section, $filters),
-            'courses' => Course::orderBy('title')->get(['id', 'title']),
-            'provinces' => User::students()->whereNotNull('province')->distinct()->orderBy('province')->pluck('province'),
+            'seccao' => $seccao,
+            'linhas' => $linhas,
+            'filtros' => $filtros,
+            'resumo' => $this->resumo($seccao, $filtros),
+            'cursos' => Course::orderBy('title')->get(['id', 'title']),
+            'provincias' => User::students()->whereNotNull('province')->distinct()->orderBy('province')->pluck('province'),
         ]);
     }
 
-    public function toggleStatus(Request $request, User $user)
+    public function toggleStatus(Request $request, User $aluno)
     {
-        abort_if($user->isAdmin(), 403);
+        abort_if($aluno->isAdmin(), 403);
 
-        $user->update(['status' => $user->isSuspended() ? 'ativo' : 'suspenso']);
+        $aluno->update(['status' => $aluno->isSuspended() ? 'ativo' : 'suspenso']);
 
-        return back()->with('status', $user->isSuspended()
+        return back()->with('status', $aluno->isSuspended()
             ? 'Aluno suspenso. Já não consegue entrar na plataforma.'
             : 'Aluno reativado.');
     }
 
-    public function csv(Request $request, string $section): StreamedResponse
+    public function csv(Request $request, string $seccao): StreamedResponse
     {
-        abort_unless(in_array($section, self::SECTIONS, true), 404);
+        abort_unless(in_array($seccao, self::SECCOES, true), 404);
 
-        $filters = $this->filters($request);
-        $rows = $this->query($section, $filters)->get();
-        $columns = $this->columns($section);
-        $filename = str_replace(' ', '-', mb_strtolower(config('brand.name'))).'-'.$section.'.csv';
+        $filtros = $this->filtros($request);
+        $linhas = $this->consulta($seccao, $filtros)->get();
+        $colunas = $this->colunas($seccao);
+        $nomeFicheiro = str_replace(' ', '-', mb_strtolower(config('brand.name'))).'-'.$seccao.'.csv';
 
-        return response()->streamDownload(function () use ($rows, $columns, $section) {
-            $out = fopen('php://output', 'w');
-            fwrite($out, "\xEF\xBB\xBF");
-            fputcsv($out, array_values($columns), ';');
+        return response()->streamDownload(function () use ($linhas, $colunas, $seccao) {
+            $saida = fopen('php://output', 'w');
+            fwrite($saida, "\xEF\xBB\xBF");
+            fputcsv($saida, array_values($colunas), ';');
 
-            foreach ($rows as $row) {
-                fputcsv($out, $this->row($section, $row), ';');
+            foreach ($linhas as $linha) {
+                fputcsv($saida, $this->linha($seccao, $linha), ';');
             }
 
-            fclose($out);
-        }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8']);
+            fclose($saida);
+        }, $nomeFicheiro, ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 
-    public function pdf(Request $request, string $report, PdfService $pdf): Response
+    public function pdf(Request $request, string $relatorio, PdfService $servicoPdf): Response
     {
-        $filters = $this->filters($request);
+        $filtros = $this->filtros($request);
 
-        if ($report === 'financeiro') {
-            $monthly = collect(range(11, 0))->map(function (int $i) {
-                $month = now()->startOfMonth()->subMonths($i);
-                $completed = Transaction::completed()->whereBetween('created_at', [$month->copy()->startOfMonth(), $month->copy()->endOfMonth()]);
+        if ($relatorio === 'financeiro') {
+            $mensal = collect(range(11, 0))->map(function (int $i) {
+                $mes = now()->startOfMonth()->subMonths($i);
+                $concluidos = Transaction::completed()->whereBetween('created_at', [$mes->copy()->startOfMonth(), $mes->copy()->endOfMonth()]);
 
                 return [
-                    $month->locale('pt')->translatedFormat('M/Y'),
-                    kz((clone $completed)->where('type', 'compra')->sum('amount')),
-                    kz((clone $completed)->where('type', 'carga')->sum('amount')),
+                    $mes->locale('pt')->translatedFormat('M/Y'),
+                    kz((clone $concluidos)->where('type', 'compra')->sum('amount')),
+                    kz((clone $concluidos)->where('type', 'carga')->sum('amount')),
                 ];
             })->all();
 
-            return $pdf->report(
+            return $servicoPdf->report(
                 'Relatório financeiro (12 meses)',
                 ['Mês', 'Receita em cursos', 'Carregamentos'],
-                $monthly,
+                $mensal,
                 ['Receita total' => kz(Transaction::completed()->where('type', 'compra')->sum('amount'))]
             );
         }
 
-        abort_unless(in_array($report, self::SECTIONS, true), 404);
+        abort_unless(in_array($relatorio, self::SECCOES, true), 404);
 
-        $rows = $this->query($report, $filters)->get();
+        $linhas = $this->consulta($relatorio, $filtros)->get();
 
-        return $pdf->report(
-            'Relatório de '.$this->sectionTitle($report),
-            array_values($this->columns($report)),
-            $rows->map(fn ($row) => $this->row($report, $row))->all(),
-            $this->summary($report, $filters)
+        return $servicoPdf->report(
+            'Relatório de '.$this->tituloSeccao($relatorio),
+            array_values($this->colunas($relatorio)),
+            $linhas->map(fn ($linha) => $this->linha($relatorio, $linha))->all(),
+            $this->resumo($relatorio, $filtros)
         );
     }
 
     /**
      * @return array<string, string>
      */
-    private function filters(Request $request): array
+    private function filtros(Request $request): array
     {
-        $get = fn (string $key) => trim((string) $request->query($key, ''));
+        $obter = fn (string $chave) => trim((string) $request->query($chave, ''));
 
         return [
-            'q' => $get('q'),
-            'from' => $get('from'),
-            'to' => $get('to'),
-            'course' => $get('course'),
-            'province' => $get('province'),
-            'status' => $get('status'),
-            'type' => $get('type'),
-            'progress' => $get('progress'),
+            'q' => $obter('q'),
+            'from' => $obter('from'),
+            'to' => $obter('to'),
+            'course' => $obter('course'),
+            'province' => $obter('province'),
+            'status' => $obter('status'),
+            'type' => $obter('type'),
+            'progress' => $obter('progress'),
         ];
     }
 
-    private function query(string $section, array $f)
+    private function consulta(string $seccao, array $filtros)
     {
-        return match ($section) {
-            'alunos' => $this->studentsQuery($f),
-            'movimentos' => $this->transactionsQuery($f),
-            'matriculas' => $this->enrollmentsQuery($f),
-            'certificados' => $this->certificatesQuery($f),
+        return match ($seccao) {
+            'alunos' => $this->consultaAlunos($filtros),
+            'movimentos' => $this->consultaMovimentos($filtros),
+            'matriculas' => $this->consultaMatriculas($filtros),
+            'certificados' => $this->consultaCertificados($filtros),
         };
     }
 
-    private function studentsQuery(array $f)
+    private function consultaAlunos(array $filtros)
     {
-        $term = '%'.str_replace(['%', '_'], ['\%', '\_'], $f['q']).'%';
+        $termo = '%'.str_replace(['%', '_'], ['\%', '\_'], $filtros['q']).'%';
 
         return User::query()
             ->students()
             ->withCount(['enrollments', 'certificates'])
             ->withSum(['transactions as spent' => fn ($query) => $query->where('type', 'compra')->where('status', 'concluido')], 'amount')
-            ->when($f['q'] !== '', function ($query) use ($term) {
+            ->when($filtros['q'] !== '', function ($query) use ($termo) {
                 $query->where(fn ($where) => $where
-                    ->where('name', 'like', $term)
-                    ->orWhere('phone', 'like', $term)
-                    ->orWhere('email', 'like', $term)
-                    ->orWhere('province', 'like', $term));
+                    ->where('name', 'like', $termo)
+                    ->orWhere('phone', 'like', $termo)
+                    ->orWhere('email', 'like', $termo)
+                    ->orWhere('province', 'like', $termo));
             })
-            ->when($f['status'] !== '', fn ($query) => $query->where('status', $f['status']))
-            ->when($f['province'] !== '', fn ($query) => $query->where('province', $f['province']))
-            ->when($f['from'] !== '', fn ($query) => $query->whereDate('created_at', '>=', $f['from']))
-            ->when($f['to'] !== '', fn ($query) => $query->whereDate('created_at', '<=', $f['to']))
-            ->when($f['course'] !== '', fn ($query) => $query->whereHas('enrollments', fn ($enrollment) => $enrollment->where('course_id', $f['course'])))
+            ->when($filtros['status'] !== '', fn ($query) => $query->where('status', $filtros['status']))
+            ->when($filtros['province'] !== '', fn ($query) => $query->where('province', $filtros['province']))
+            ->when($filtros['from'] !== '', fn ($query) => $query->whereDate('created_at', '>=', $filtros['from']))
+            ->when($filtros['to'] !== '', fn ($query) => $query->whereDate('created_at', '<=', $filtros['to']))
+            ->when($filtros['course'] !== '', fn ($query) => $query->whereHas('enrollments', fn ($matricula) => $matricula->where('course_id', $filtros['course'])))
             ->latest('id');
     }
 
-    private function transactionsQuery(array $f)
+    private function consultaMovimentos(array $filtros)
     {
-        $term = '%'.str_replace(['%', '_'], ['\%', '\_'], $f['q']).'%';
+        $termo = '%'.str_replace(['%', '_'], ['\%', '\_'], $filtros['q']).'%';
 
         return Transaction::query()
             ->with(['user', 'course'])
-            ->when($f['q'] !== '', function ($query) use ($term) {
-                $query->where(function ($where) use ($term) {
-                    $where->where('description', 'like', $term)
-                        ->orWhereHas('user', fn ($user) => $user->where('name', 'like', $term)->orWhere('phone', 'like', $term));
+            ->when($filtros['q'] !== '', function ($query) use ($termo) {
+                $query->where(function ($where) use ($termo) {
+                    $where->where('description', 'like', $termo)
+                        ->orWhereHas('user', fn ($utilizador) => $utilizador->where('name', 'like', $termo)->orWhere('phone', 'like', $termo));
                 });
             })
-            ->when($f['type'] !== '', fn ($query) => $query->where('type', $f['type']))
-            ->when($f['status'] !== '', fn ($query) => $query->where('status', $f['status']))
-            ->when($f['course'] !== '', fn ($query) => $query->where('course_id', $f['course']))
-            ->when($f['province'] !== '', fn ($query) => $query->whereHas('user', fn ($user) => $user->where('province', $f['province'])))
-            ->when($f['from'] !== '', fn ($query) => $query->whereDate('created_at', '>=', $f['from']))
-            ->when($f['to'] !== '', fn ($query) => $query->whereDate('created_at', '<=', $f['to']))
+            ->when($filtros['type'] !== '', fn ($query) => $query->where('type', $filtros['type']))
+            ->when($filtros['status'] !== '', fn ($query) => $query->where('status', $filtros['status']))
+            ->when($filtros['course'] !== '', fn ($query) => $query->where('course_id', $filtros['course']))
+            ->when($filtros['province'] !== '', fn ($query) => $query->whereHas('user', fn ($utilizador) => $utilizador->where('province', $filtros['province'])))
+            ->when($filtros['from'] !== '', fn ($query) => $query->whereDate('created_at', '>=', $filtros['from']))
+            ->when($filtros['to'] !== '', fn ($query) => $query->whereDate('created_at', '<=', $filtros['to']))
             ->latest();
     }
 
-    private function enrollmentsQuery(array $f)
+    private function consultaMatriculas(array $filtros)
     {
-        $term = '%'.str_replace(['%', '_'], ['\%', '\_'], $f['q']).'%';
-        $doneSql = '(select count(*) from lesson_progress inner join lessons on lessons.id = lesson_progress.lesson_id where lesson_progress.user_id = enrollments.user_id and lessons.course_id = enrollments.course_id)';
-        $totalSql = '(select count(*) from lessons where lessons.course_id = enrollments.course_id)';
+        $termo = '%'.str_replace(['%', '_'], ['\%', '\_'], $filtros['q']).'%';
+        $sqlConcluidas = '(select count(*) from progresso_aulas inner join aulas on aulas.id = progresso_aulas.lesson_id where progresso_aulas.user_id = matriculas.user_id and aulas.course_id = matriculas.course_id)';
+        $sqlTotal = '(select count(*) from aulas where aulas.course_id = matriculas.course_id)';
 
         $query = Enrollment::query()
-            ->select('enrollments.*')
-            ->addSelect(['completed_lessons' => DB::raw($doneSql)])
+            ->select('matriculas.*')
+            ->addSelect(['completed_lessons' => DB::raw($sqlConcluidas)])
             ->with(['user', 'course.lessons'])
-            ->when($f['q'] !== '', fn ($query) => $query->whereHas('user', fn ($user) => $user->where('name', 'like', $term)->orWhere('phone', 'like', $term)))
-            ->when($f['course'] !== '', fn ($query) => $query->where('course_id', $f['course']))
-            ->when($f['province'] !== '', fn ($query) => $query->whereHas('user', fn ($user) => $user->where('province', $f['province'])))
-            ->when($f['from'] !== '', fn ($query) => $query->whereDate('enrolled_at', '>=', $f['from']))
-            ->when($f['to'] !== '', fn ($query) => $query->whereDate('enrolled_at', '<=', $f['to']));
+            ->when($filtros['q'] !== '', fn ($query) => $query->whereHas('user', fn ($utilizador) => $utilizador->where('name', 'like', $termo)->orWhere('phone', 'like', $termo)))
+            ->when($filtros['course'] !== '', fn ($query) => $query->where('course_id', $filtros['course']))
+            ->when($filtros['province'] !== '', fn ($query) => $query->whereHas('user', fn ($utilizador) => $utilizador->where('province', $filtros['province'])))
+            ->when($filtros['from'] !== '', fn ($query) => $query->whereDate('enrolled_at', '>=', $filtros['from']))
+            ->when($filtros['to'] !== '', fn ($query) => $query->whereDate('enrolled_at', '<=', $filtros['to']));
 
-        if ($f['progress'] === '0') {
-            $query->whereRaw("$doneSql = 0");
-        } elseif ($f['progress'] === '100') {
-            $query->whereRaw("$doneSql > 0 and $doneSql = $totalSql");
-        } elseif ($f['progress'] === 'mid') {
-            $query->whereRaw("$doneSql > 0 and $doneSql < $totalSql");
+        if ($filtros['progress'] === '0') {
+            $query->whereRaw("$sqlConcluidas = 0");
+        } elseif ($filtros['progress'] === '100') {
+            $query->whereRaw("$sqlConcluidas > 0 and $sqlConcluidas = $sqlTotal");
+        } elseif ($filtros['progress'] === 'mid') {
+            $query->whereRaw("$sqlConcluidas > 0 and $sqlConcluidas < $sqlTotal");
         }
 
         return $query->latest('enrolled_at');
     }
 
-    private function certificatesQuery(array $f)
+    private function consultaCertificados(array $filtros)
     {
-        $term = '%'.str_replace(['%', '_'], ['\%', '\_'], $f['q']).'%';
+        $termo = '%'.str_replace(['%', '_'], ['\%', '\_'], $filtros['q']).'%';
 
         return Certificate::query()
             ->with(['user', 'course'])
-            ->when($f['q'] !== '', function ($query) use ($term) {
-                $query->where(function ($where) use ($term) {
-                    $where->where('code', 'like', $term)
-                        ->orWhere('student_name', 'like', $term)
-                        ->orWhereHas('user', fn ($user) => $user->where('phone', 'like', $term));
+            ->when($filtros['q'] !== '', function ($query) use ($termo) {
+                $query->where(function ($where) use ($termo) {
+                    $where->where('code', 'like', $termo)
+                        ->orWhere('student_name', 'like', $termo)
+                        ->orWhereHas('user', fn ($utilizador) => $utilizador->where('phone', 'like', $termo));
                 });
             })
-            ->when($f['course'] !== '', fn ($query) => $query->where('course_id', $f['course']))
-            ->when($f['province'] !== '', fn ($query) => $query->whereHas('user', fn ($user) => $user->where('province', $f['province'])))
-            ->when($f['from'] !== '', fn ($query) => $query->whereDate('issued_at', '>=', $f['from']))
-            ->when($f['to'] !== '', fn ($query) => $query->whereDate('issued_at', '<=', $f['to']))
+            ->when($filtros['course'] !== '', fn ($query) => $query->where('course_id', $filtros['course']))
+            ->when($filtros['province'] !== '', fn ($query) => $query->whereHas('user', fn ($utilizador) => $utilizador->where('province', $filtros['province'])))
+            ->when($filtros['from'] !== '', fn ($query) => $query->whereDate('issued_at', '>=', $filtros['from']))
+            ->when($filtros['to'] !== '', fn ($query) => $query->whereDate('issued_at', '<=', $filtros['to']))
             ->latest('issued_at');
     }
 
-    private function summary(string $section, array $f): array
+    private function resumo(string $seccao, array $filtros): array
     {
-        $base = $this->query($section, $f);
+        $base = $this->consulta($seccao, $filtros);
 
-        return match ($section) {
+        return match ($seccao) {
             'alunos' => [
                 'Resultados' => (clone $base)->count(),
                 'Ativos' => (clone $base)->where('status', 'ativo')->count(),
@@ -351,7 +350,7 @@ class AdminController extends Controller
             ],
             'matriculas' => [
                 'Resultados' => (clone $base)->count(),
-                'Concluídas' => (clone $base)->whereRaw('(select count(*) from lesson_progress inner join lessons on lessons.id = lesson_progress.lesson_id where lesson_progress.user_id = enrollments.user_id and lessons.course_id = enrollments.course_id) = (select count(*) from lessons where lessons.course_id = enrollments.course_id) and (select count(*) from lessons where lessons.course_id = enrollments.course_id) > 0')->count(),
+                'Concluídas' => (clone $base)->whereRaw('(select count(*) from progresso_aulas inner join aulas on aulas.id = progresso_aulas.lesson_id where progresso_aulas.user_id = matriculas.user_id and aulas.course_id = matriculas.course_id) = (select count(*) from aulas where aulas.course_id = matriculas.course_id) and (select count(*) from aulas where aulas.course_id = matriculas.course_id) > 0')->count(),
                 'Receita' => kz((clone $base)->sum('price_paid')),
             ],
             'certificados' => [
@@ -364,9 +363,9 @@ class AdminController extends Controller
     /**
      * @return array<string, string>
      */
-    private function columns(string $section): array
+    private function colunas(string $seccao): array
     {
-        return match ($section) {
+        return match ($seccao) {
             'alunos' => [
                 'Nome' => 'name',
                 'Telefone' => 'phone',
@@ -406,62 +405,62 @@ class AdminController extends Controller
         };
     }
 
-    private function row(string $section, $row): array
+    private function linha(string $seccao, $linha): array
     {
-        return match ($section) {
+        return match ($seccao) {
             'alunos' => [
-                $row->name,
-                $row->phone,
-                $row->email ?: '—',
-                $row->province ?: '—',
-                $row->created_at?->format('d/m/Y') ?? '—',
-                $row->enrollments_count,
-                kz($row->spent ?? 0),
-                kz($row->balance),
-                $row->status,
+                $linha->name,
+                $linha->phone,
+                $linha->email ?: '—',
+                $linha->province ?: '—',
+                $linha->created_at?->format('d/m/Y') ?? '—',
+                $linha->enrollments_count,
+                kz($linha->spent ?? 0),
+                kz($linha->balance),
+                $linha->status,
             ],
             'movimentos' => [
-                $row->created_at?->format('d/m/Y') ?? '—',
-                $row->user?->name ?? '—',
-                $row->user?->province ?: '—',
-                $row->type === 'carga' ? 'Entrada' : 'Saída',
-                $row->description,
-                $row->method ?: '—',
-                $row->status,
-                ($row->type === 'carga' ? '+' : '-').kz($row->amount),
+                $linha->created_at?->format('d/m/Y') ?? '—',
+                $linha->user?->name ?? '—',
+                $linha->user?->province ?: '—',
+                $linha->type === 'carga' ? 'Entrada' : 'Saída',
+                $linha->description,
+                $linha->method ?: '—',
+                $linha->status,
+                ($linha->type === 'carga' ? '+' : '-').kz($linha->amount),
             ],
             'matriculas' => [
-                $row->enrolled_at?->format('d/m/Y') ?? '—',
-                $row->user?->name ?? '—',
-                $row->course?->title ?? '—',
-                $row->completed_lessons.'/'.$row->course?->lessons->count(),
-                $this->percent($row).'%',
-                Certificate::where('user_id', $row->user_id)->where('course_id', $row->course_id)->exists() ? 'Emitido' : '—',
-                kz($row->price_paid),
+                $linha->enrolled_at?->format('d/m/Y') ?? '—',
+                $linha->user?->name ?? '—',
+                $linha->course?->title ?? '—',
+                $linha->completed_lessons.'/'.$linha->course?->lessons->count(),
+                $this->percentagem($linha).'%',
+                Certificate::where('user_id', $linha->user_id)->where('course_id', $linha->course_id)->exists() ? 'Emitido' : '—',
+                kz($linha->price_paid),
             ],
             'certificados' => [
-                $row->code,
-                $row->student_name,
-                $row->course?->title ?? '—',
-                $row->issued_at?->format('d/m/Y') ?? '—',
+                $linha->code,
+                $linha->student_name,
+                $linha->course?->title ?? '—',
+                $linha->issued_at?->format('d/m/Y') ?? '—',
             ],
         };
     }
 
-    private function percent(Enrollment $enrollment): int
+    private function percentagem(Enrollment $matricula): int
     {
-        $total = $enrollment->course?->lessons->count() ?? 0;
+        $total = $matricula->course?->lessons->count() ?? 0;
 
         if ($total === 0) {
             return 0;
         }
 
-        return (int) round(((int) $enrollment->completed_lessons) / $total * 100);
+        return (int) round(((int) $matricula->completed_lessons) / $total * 100);
     }
 
-    private function sectionTitle(string $section): string
+    private function tituloSeccao(string $seccao): string
     {
-        return match ($section) {
+        return match ($seccao) {
             'alunos' => 'alunos',
             'movimentos' => 'movimentos',
             'matriculas' => 'matrículas',

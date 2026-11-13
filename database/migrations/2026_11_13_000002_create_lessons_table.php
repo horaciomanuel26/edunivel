@@ -8,9 +8,9 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('lessons', function (Blueprint $table) {
+        Schema::create('aulas', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('course_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('course_id')->constrained('cursos')->cascadeOnDelete();
             $table->unsignedSmallInteger('position')->default(1);
             $table->string('title');
             $table->string('youtube_url')->nullable();
@@ -22,6 +22,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('lessons');
+        Schema::dropIfExists('aulas');
     }
 };

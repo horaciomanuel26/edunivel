@@ -28,7 +28,7 @@ class RegisteredUserController extends Controller
             'phone' => preg_replace('/\D+/', '', (string) $request->input('phone')),
         ]);
 
-        $data = $request->validate([
+        $dados = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'phone' => ['required', 'string', 'min:9', 'max:15', 'unique:'.User::class],
             'province' => ['nullable', 'string', 'max:80'],
@@ -38,20 +38,20 @@ class RegisteredUserController extends Controller
             'phone.min' => 'Escreve um número de telefone válido (mínimo 9 dígitos).',
         ]);
 
-        $user = User::create([
-            'name' => $data['name'],
-            'phone' => $data['phone'],
-            'province' => $data['province'] ?? null,
+        $utilizador = User::create([
+            'name' => $dados['name'],
+            'phone' => $dados['phone'],
+            'province' => $dados['province'] ?? null,
             'email' => null,
             'role' => 'aluno',
             'status' => 'ativo',
             'balance' => 0,
-            'password' => $data['password'],
+            'password' => $dados['password'],
         ]);
 
-        event(new Registered($user));
+        event(new Registered($utilizador));
 
-        Auth::login($user);
+        Auth::login($utilizador);
 
         return redirect()->route('meus');
     }

@@ -15,92 +15,92 @@ class CourseController extends Controller
 {
     public function index(): View
     {
-        $courses = Course::query()
+        $cursos = Course::query()
             ->withCount(['lessons', 'enrollments', 'certificates'])
             ->orderBy('id')
             ->get();
 
-        return view('admin.courses.index', compact('courses'));
+        return view('admin.courses.index', compact('cursos'));
     }
 
     public function create(): View
     {
-        return view('admin.courses.form', ['course' => new Course(['hours' => 8, 'active' => true])]);
+        return view('admin.courses.form', ['curso' => new Course(['hours' => 8, 'active' => true])]);
     }
 
     public function store(Request $request): RedirectResponse
     {
-        $data = $this->validated($request);
-        $data['slug'] = $this->uniqueSlug($data['title']);
-        $data['active'] = $request->boolean('active');
+        $dados = $this->validados($request);
+        $dados['slug'] = $this->slugUnico($dados['title']);
+        $dados['active'] = $request->boolean('active');
 
-        $course = Course::create($data);
+        $curso = Course::create($dados);
 
-        return redirect()->route('admin.courses.edit', $course)
+        return redirect()->route('admin.courses.edit', $curso)
             ->with('status', 'Curso criado. Agora podes adicionar as aulas.');
     }
 
-    public function edit(Course $course): View
+    public function edit(Course $curso): View
     {
-        $course->load(['lessons' => fn ($query) => $query->orderBy('position')]);
+        $curso->load(['lessons' => fn ($query) => $query->orderBy('position')]);
 
-        return view('admin.courses.form', compact('course'));
+        return view('admin.courses.form', compact('curso'));
     }
 
-    public function update(Request $request, Course $course): RedirectResponse
+    public function update(Request $request, Course $curso): RedirectResponse
     {
-        $data = $this->validated($request, $course);
-        $data['active'] = $request->boolean('active');
+        $dados = $this->validados($request, $curso);
+        $dados['active'] = $request->boolean('active');
 
-        $course->update($data);
+        $curso->update($dados);
 
-        return redirect()->route('admin.courses.edit', $course)->with('status', 'Curso atualizado.');
+        return redirect()->route('admin.courses.edit', $curso)->with('status', 'Curso atualizado.');
     }
 
-    public function destroy(Course $course): RedirectResponse
+    public function destroy(Course $curso): RedirectResponse
     {
-        $course->delete();
+        $curso->delete();
 
         return redirect()->route('admin.courses.index')
             ->with('status', 'Curso eliminado, com as aulas e matrículas associadas.');
     }
 
-    public function storeLesson(Request $request, Course $course): RedirectResponse
+    public function storeLesson(Request $request, Course $curso): RedirectResponse
     {
-        $data = $request->validate([
+        $dados = $request->validate([
             'title' => ['required', 'string', 'max:255'],
             'youtube_url' => ['nullable', 'string', 'max:255'],
             'position' => ['nullable', 'integer', 'min:1', 'max:999'],
         ]);
 
-        $data['course_id'] = $course->id;
-        $data['position'] = $data['position'] ?? ((int) $course->lessons()->max('position') + 1);
+        $dados['course_id'] = $curso->id;
+        $dados['position'] = $dados['position'] ?? ((int) $curso->lessons()->max('position') + 1);
 
-        $course->lessons()->create($data);
+        $curso->lessons()->create($dados);
 
         return back()->with('status', 'Aula adicionada.');
     }
 
-    public function updateLesson(Request $request, Course $course, Lesson $lesson): RedirectResponse
+    public function updateLesson(Request $request, Course $curso, Lesson $aula): RedirectResponse
     {
-        abort_unless((int) $lesson->course_id === (int) $course->id, 404);
+        abort_unless((int) $aula->course_id === (int) $curso->id, 404);
 
-        $data = $request->validate([
+        $dados = $request->validate([
             'title' => ['required', 'string', 'max:255'],
             'youtube_url' => ['nullable', 'string', 'max:255'],
             'position' => ['required', 'integer', 'min:1', 'max:999'],
         ]);
 
-        $lesson->update($data);
+        $aula->update($dados);
 
         return back()->with('status', 'Aula atualizada.');
     }
 
-    public function destroyLesson(Course $course, Lesson $lesson): RedirectResponse
+    public function destroyLesson(Course $curso, Lesson $aula): RedirectResponse
     {
-        abort_unless((int) $lesson->course_id === (int) $course->id, 404);
+        abort_unless((int) $aula->course_id === (int) $curso->id, 404);
 
-        $lesson->delete();
+        $aula->delete();
 
         return back()->with('status', 'Aula eliminada.');
     }
@@ -108,7 +108,7 @@ class CourseController extends Controller
     /**
      * @return array<string, mixed>
      */
-    private function validated(Request $request, ?Course $course = null): array
+    private function validados(Request $request, ?Course $curso = null): array
     {
         return $request->validate([
             'title' => ['required', 'string', 'max:255'],
@@ -118,13 +118,13 @@ class CourseController extends Controller
             'price' => ['required', 'numeric', 'min:0', 'max:9999999'],
             'description' => ['nullable', 'string', 'max:2000'],
             'active' => ['nullable', 'boolean'],
-            'slug' => [$course ? 'nullable' : 'prohibited', 'string', 'max:255', Rule::unique('courses', 'slug')->ignore($course?->id)],
+            'slug' => [$curso ? 'nullable' : 'prohibited', 'string', 'max:255', Rule::unique('cursos', 'slug')->ignore($curso?->id)],
         ]);
     }
 
-    private function uniqueSlug(string $title): string
+    private function slugUnico(string $titulo): string
     {
-        $base = Str::slug($title);
+        $base = Str::slug($titulo);
         $slug = $base;
         $i = 2;
 

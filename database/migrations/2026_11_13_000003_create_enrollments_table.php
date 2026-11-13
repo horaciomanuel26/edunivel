@@ -8,10 +8,10 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('enrollments', function (Blueprint $table) {
+        Schema::create('matriculas', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('course_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('course_id')->constrained('cursos')->cascadeOnDelete();
             $table->decimal('price_paid', 12, 2)->default(0);
             $table->timestamp('enrolled_at')->useCurrent();
             $table->timestamps();
@@ -19,10 +19,10 @@ return new class extends Migration
             $table->unique(['user_id', 'course_id']);
         });
 
-        Schema::create('lesson_progress', function (Blueprint $table) {
+        Schema::create('progresso_aulas', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('lesson_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('lesson_id')->constrained('aulas')->cascadeOnDelete();
             $table->timestamp('completed_at')->useCurrent();
             $table->timestamps();
 
@@ -32,7 +32,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('lesson_progress');
-        Schema::dropIfExists('enrollments');
+        Schema::dropIfExists('progresso_aulas');
+        Schema::dropIfExists('matriculas');
     }
 };

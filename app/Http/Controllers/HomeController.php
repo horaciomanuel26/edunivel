@@ -9,13 +9,13 @@ class HomeController extends Controller
 {
     public function index(): View
     {
-        $courses = Course::query()
+        $cursos = Course::query()
             ->active()
             ->withCount('lessons')
             ->orderBy('id')
             ->take(3)
             ->get();
 
-        return view('home', compact('courses'));
+        return view('home', compact('cursos'));
     }
 }

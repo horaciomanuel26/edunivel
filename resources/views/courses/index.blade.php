@@ -10,30 +10,30 @@
         <form method="GET" action="{{ route('courses.index') }}">
             <label style="max-width:360px">
                 <span class="meta">Procurar</span>
-                <input type="search" name="q" value="{{ $q }}" placeholder="Nome do curso">
+                <input type="search" name="q" value="{{ $pesquisa }}" placeholder="Nome do curso">
             </label>
 
-            @if ($category !== 'Todos')
-                <input type="hidden" name="category" value="{{ $category }}">
+            @if ($categoria !== 'Todos')
+                <input type="hidden" name="category" value="{{ $categoria }}">
             @endif
         </form>
 
         <div class="chips" role="group" aria-label="Filtrar por área">
-            @foreach ($categories->prepend('Todos')->unique() as $item)
+            @foreach ($categorias->prepend('Todos')->unique() as $opcao)
                 <a class="chip"
-                   href="{{ route('courses.index', array_filter(['category' => $item, 'q' => $q])) }}"
-                   aria-pressed="{{ $category === $item ? 'true' : 'false' }}">{{ $item }}</a>
+                   href="{{ route('courses.index', array_filter(['category' => $opcao, 'q' => $pesquisa])) }}"
+                   aria-pressed="{{ $categoria === $opcao ? 'true' : 'false' }}">{{ $opcao }}</a>
             @endforeach
         </div>
 
         <div class="grid">
-            @forelse ($courses as $course)
-                <a class="card" href="{{ route('courses.show', $course) }}">
-                    <div class="cover">{{ $course->category }}</div>
+            @forelse ($cursos as $curso)
+                <a class="card" href="{{ route('courses.show', $curso) }}">
+                    <div class="cover">{{ $curso->category }}</div>
                     <div class="cb">
-                        <h3>{{ $course->title }}</h3>
-                        <span class="meta">{{ $course->instructor }} · {{ $course->lessons_count }} aulas · {{ $course->hours }} h</span>
-                        <span class="price">{{ kz($course->price) }}</span>
+                        <h3>{{ $curso->title }}</h3>
+                        <span class="meta">{{ $curso->instructor }} · {{ $curso->lessons_count }} aulas · {{ $curso->hours }} h</span>
+                        <span class="price">{{ kz($curso->price) }}</span>
                     </div>
                 </a>
             @empty
@@ -41,6 +41,6 @@
             @endforelse
         </div>
 
-        {{ $courses->links('pagination.custom') }}
+        {{ $cursos->links('pagination.custom') }}
     </div>
 @endsection

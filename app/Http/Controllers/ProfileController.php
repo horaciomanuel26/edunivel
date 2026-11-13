@@ -13,7 +13,7 @@ class ProfileController extends Controller
 {
     public function edit(Request $request): View
     {
-        return view('profile.edit', ['user' => $request->user()]);
+        return view('profile.edit', ['utilizador' => $request->user()]);
     }
 
     public function update(ProfileUpdateRequest $request): RedirectResponse
@@ -29,14 +29,14 @@ class ProfileController extends Controller
             'password' => ['required', 'current_password'],
         ]);
 
-        $user = $request->user();
+        $utilizador = $request->user();
 
         // Uma conta com certificados emitidos não deve desaparecer sem rasto.
-        abort_if($user->certificates()->exists(), 403, 'Não é possível eliminar uma conta com certificados emitidos.');
+        abort_if($utilizador->certificates()->exists(), 403, 'Não é possível eliminar uma conta com certificados emitidos.');
 
         Auth::logout();
 
-        $user->delete();
+        $utilizador->delete();
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();

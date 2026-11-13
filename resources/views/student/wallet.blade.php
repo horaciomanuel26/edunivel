@@ -15,19 +15,19 @@
                 </div>
                 <div>
                     <span class="wl">Saldo atual</span>
-                    <div class="wsaldo">{{ kz($user->balance) }}</div>
+                    <div class="wsaldo">{{ kz($utilizador->balance) }}</div>
                 </div>
                 <div class="wbot">
-                    <span>{{ $user->name }}</span>
-                    <span>{{ str_pad((string) $user->id, 8, '0', STR_PAD_LEFT) }}</span>
+                    <span>{{ $utilizador->name }}</span>
+                    <span>{{ str_pad((string) $utilizador->id, 8, '0', STR_PAD_LEFT) }}</span>
                 </div>
             </div>
 
             <div class="kpis" style="margin:0;grid-template-columns:1fr 1fr;align-content:stretch">
-                <div class="kpi"><b class="pos">{{ kz($entries) }}</b><span>Total de entradas</span></div>
-                <div class="kpi"><b class="neg">{{ kz($exits) }}</b><span>Total de saídas</span></div>
-                <div class="kpi"><b>{{ kz($monthSpend) }}</b><span>Gasto este mês</span></div>
-                <div class="kpi"><b>{{ $pending }}</b><span>Pendente / falhado</span></div>
+                <div class="kpi"><b class="pos">{{ kz($entradas) }}</b><span>Total de entradas</span></div>
+                <div class="kpi"><b class="neg">{{ kz($saidas) }}</b><span>Total de saídas</span></div>
+                <div class="kpi"><b>{{ kz($gastoMes) }}</b><span>Gasto este mês</span></div>
+                <div class="kpi"><b>{{ $pendentes }}</b><span>Pendente / falhado</span></div>
             </div>
         </div>
 
@@ -39,13 +39,13 @@
                     <span><i style="background:var(--red)"></i>Saídas</span>
                 </div>
                 <div class="chart">
-                    @foreach ($chart as $month)
+                    @foreach ($grafico as $mes)
                         <div>
                             <div class="bs">
-                                <i style="background:var(--ok);height:{{ max(2, round($month['in'] / $chartMax * 100)) }}%" title="Entradas: {{ kz($month['in']) }}"></i>
-                                <i style="background:var(--red);height:{{ max(2, round($month['out'] / $chartMax * 100)) }}%" title="Saídas: {{ kz($month['out']) }}"></i>
+                                <i style="background:var(--ok);height:{{ max(2, round($mes['in'] / $maximoGrafico * 100)) }}%" title="Entradas: {{ kz($mes['in']) }}"></i>
+                                <i style="background:var(--red);height:{{ max(2, round($mes['out'] / $maximoGrafico * 100)) }}%" title="Saídas: {{ kz($mes['out']) }}"></i>
                             </div>
-                            <small>{{ $month['label'] }}</small>
+                            <small>{{ $mes['label'] }}</small>
                         </div>
                     @endforeach
                 </div>
@@ -70,7 +70,7 @@
                 </div>
 
                 <label>Telefone {{ brand('payment_short') }}
-                    <input type="tel" name="phone_reference" value="{{ $user->phone }}" required autocomplete="tel">
+                    <input type="tel" name="phone_reference" value="{{ $utilizador->phone }}" required autocomplete="tel">
                 </label>
 
                 <button class="btn" type="submit">Pagar com {{ brand('payment_short') }}</button>
@@ -81,16 +81,16 @@
         <div class="panel">
             <div class="row" style="border:0;padding:0 0 12px">
                 <h2 style="margin:0">Movimentos</h2>
-                <span class="meta">{{ $transactions->count() }} registo(s)</span>
+                <span class="meta">{{ $movimentos->count() }} registo(s)</span>
             </div>
 
             <div class="chips" id="fl">
-                <a class="chip" href="{{ route('wallet') }}" aria-pressed="{{ $filter === '' ? 'true' : 'false' }}">Tudo</a>
-                <a class="chip" href="{{ route('wallet', ['tipo' => 'carga']) }}" aria-pressed="{{ $filter === 'carga' ? 'true' : 'false' }}">Entradas</a>
-                <a class="chip" href="{{ route('wallet', ['tipo' => 'compra']) }}" aria-pressed="{{ $filter === 'compra' ? 'true' : 'false' }}">Saídas</a>
+                <a class="chip" href="{{ route('wallet') }}" aria-pressed="{{ $filtro === '' ? 'true' : 'false' }}">Tudo</a>
+                <a class="chip" href="{{ route('wallet', ['tipo' => 'carga']) }}" aria-pressed="{{ $filtro === 'carga' ? 'true' : 'false' }}">Entradas</a>
+                <a class="chip" href="{{ route('wallet', ['tipo' => 'compra']) }}" aria-pressed="{{ $filtro === 'compra' ? 'true' : 'false' }}">Saídas</a>
             </div>
 
-            @if ($transactions->isEmpty())
+            @if ($movimentos->isEmpty())
                 <div class="empty">Ainda não há movimentos.</div>
             @else
                 <table class="table">
@@ -104,18 +104,18 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach ($transactions as $transaction)
+                        @foreach ($movimentos as $movimento)
                             <tr>
-                                <td>{{ $transaction->created_at?->format('d/m/Y') }}</td>
-                                <td>{{ $transaction->description }}</td>
-                                <td>{{ $transaction->method ?: '—' }}</td>
+                                <td>{{ $movimento->created_at?->format('d/m/Y') }}</td>
+                                <td>{{ $movimento->description }}</td>
+                                <td>{{ $movimento->method ?: '—' }}</td>
                                 <td>
-                                    <span class="tag {{ $transaction->isCompleted() ? 'ok' : ($transaction->status === 'pendente' ? 'warn' : 'bad') }}">
-                                        {{ $transaction->status }}
+                                    <span class="tag {{ $movimento->isCompleted() ? 'ok' : ($movimento->status === 'pendente' ? 'warn' : 'bad') }}">
+                                        {{ $movimento->status }}
                                     </span>
                                 </td>
-                                <td class="right {{ $transaction->type === 'carga' ? 'pos' : 'neg' }}">
-                                    {{ $transaction->type === 'carga' ? '+' : '-' }}{{ kz($transaction->amount) }}
+                                <td class="right {{ $movimento->type === 'carga' ? 'pos' : 'neg' }}">
+                                    {{ $movimento->type === 'carga' ? '+' : '-' }}{{ kz($movimento->amount) }}
                                 </td>
                             </tr>
                         @endforeach

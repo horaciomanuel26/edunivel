@@ -1,46 +1,46 @@
 @extends('admin.layout')
 
 @php
-    $titles = [
+    $titulos = [
         'alunos' => 'Alunos',
         'movimentos' => 'Movimentos',
         'matriculas' => 'Matrículas',
         'certificados' => 'Certificados',
     ];
 
-    $query = array_filter($filters, fn ($value) => $value !== '');
-    $csvUrl = route('admin.csv', array_merge(['section' => $section], $query));
-    $pdfUrl = route('admin.pdf', array_merge(['report' => $section], $query));
+    $consulta = array_filter($filtros, fn ($valor) => $valor !== '');
+    $urlCsv = route('admin.csv', array_merge(['seccao' => $seccao], $consulta));
+    $urlPdf = route('admin.pdf', array_merge(['relatorio' => $seccao], $consulta));
 
-    $tagClass = fn ($status) => match ($status) {
+    $classeEtiqueta = fn ($estado) => match ($estado) {
         'ativo', 'concluido' => 'ok',
         'pendente' => 'warn',
         default => 'bad',
     };
 @endphp
 
-@section('title', $titles[$section])
-@section('heading', $titles[$section])
+@section('title', $titulos[$seccao])
+@section('heading', $titulos[$seccao])
 
 @section('content')
-    <form class="pn fb" method="GET" action="{{ route('admin.section', $section) }}" aria-label="Filtros">
+    <form class="pn fb" method="GET" action="{{ route('admin.section', $seccao) }}" aria-label="Filtros">
         <label>Pesquisar
-            <input type="search" name="q" value="{{ $filters['q'] }}" placeholder="Nome, telefone, descrição…">
+            <input type="search" name="q" value="{{ $filtros['q'] }}" placeholder="Nome, telefone, descrição…">
         </label>
 
         <label>De
-            <input type="date" name="from" value="{{ $filters['from'] }}">
+            <input type="date" name="from" value="{{ $filtros['from'] }}">
         </label>
 
         <label>Até
-            <input type="date" name="to" value="{{ $filters['to'] }}">
+            <input type="date" name="to" value="{{ $filtros['to'] }}">
         </label>
 
         <label>Curso
             <select name="course">
                 <option value="">Todos</option>
-                @foreach ($courses as $course)
-                    <option value="{{ $course->id }}" @selected((string) $filters['course'] === (string) $course->id)>{{ $course->title }}</option>
+                @foreach ($cursos as $curso)
+                    <option value="{{ $curso->id }}" @selected((string) $filtros['course'] === (string) $curso->id)>{{ $curso->title }}</option>
                 @endforeach
             </select>
         </label>
@@ -48,70 +48,70 @@
         <label>Província
             <select name="province">
                 <option value="">Todas</option>
-                @foreach ($provinces as $province)
-                    <option value="{{ $province }}" @selected($filters['province'] === $province)>{{ $province }}</option>
+                @foreach ($provincias as $provincia)
+                    <option value="{{ $provincia }}" @selected($filtros['province'] === $provincia)>{{ $provincia }}</option>
                 @endforeach
             </select>
         </label>
 
-        @if ($section === 'alunos')
+        @if ($seccao === 'alunos')
             <label>Estado
                 <select name="status">
                     <option value="">Todos</option>
-                    <option value="ativo" @selected($filters['status'] === 'ativo')>Ativo</option>
-                    <option value="suspenso" @selected($filters['status'] === 'suspenso')>Suspenso</option>
+                    <option value="ativo" @selected($filtros['status'] === 'ativo')>Ativo</option>
+                    <option value="suspenso" @selected($filtros['status'] === 'suspenso')>Suspenso</option>
                 </select>
             </label>
         @endif
 
-        @if ($section === 'movimentos')
+        @if ($seccao === 'movimentos')
             <label>Tipo
                 <select name="type">
                     <option value="">Todos</option>
-                    <option value="carga" @selected($filters['type'] === 'carga')>Entrada</option>
-                    <option value="compra" @selected($filters['type'] === 'compra')>Saída</option>
+                    <option value="carga" @selected($filtros['type'] === 'carga')>Entrada</option>
+                    <option value="compra" @selected($filtros['type'] === 'compra')>Saída</option>
                 </select>
             </label>
 
             <label>Estado
                 <select name="status">
                     <option value="">Todos</option>
-                    <option value="concluido" @selected($filters['status'] === 'concluido')>Concluído</option>
-                    <option value="pendente" @selected($filters['status'] === 'pendente')>Pendente</option>
-                    <option value="falhado" @selected($filters['status'] === 'falhado')>Falhado</option>
+                    <option value="concluido" @selected($filtros['status'] === 'concluido')>Concluído</option>
+                    <option value="pendente" @selected($filtros['status'] === 'pendente')>Pendente</option>
+                    <option value="falhado" @selected($filtros['status'] === 'falhado')>Falhado</option>
                 </select>
             </label>
         @endif
 
-        @if ($section === 'matriculas')
+        @if ($seccao === 'matriculas')
             <label>Progresso
                 <select name="progress">
                     <option value="">Todos</option>
-                    <option value="0" @selected($filters['progress'] === '0')>Não iniciado</option>
-                    <option value="mid" @selected($filters['progress'] === 'mid')>Em andamento</option>
-                    <option value="100" @selected($filters['progress'] === '100')>Concluído</option>
+                    <option value="0" @selected($filtros['progress'] === '0')>Não iniciado</option>
+                    <option value="mid" @selected($filtros['progress'] === 'mid')>Em andamento</option>
+                    <option value="100" @selected($filtros['progress'] === '100')>Concluído</option>
                 </select>
             </label>
         @endif
 
         <div class="acts">
             <button class="btn" type="submit">Filtrar</button>
-            <a class="btn ghost" href="{{ route('admin.section', $section) }}">Limpar</a>
-            <a class="btn ghost" href="{{ $csvUrl }}">Exportar CSV</a>
-            <a class="btn ghost" href="{{ $pdfUrl }}">Relatório PDF</a>
+            <a class="btn ghost" href="{{ route('admin.section', $seccao) }}">Limpar</a>
+            <a class="btn ghost" href="{{ $urlCsv }}">Exportar CSV</a>
+            <a class="btn ghost" href="{{ $urlPdf }}">Relatório PDF</a>
         </div>
     </form>
 
     <div class="kg">
-        @foreach ($summary as $label => $value)
-            <div class="k"><b>{{ $value }}</b><span>{{ $label }}</span></div>
+        @foreach ($resumo as $rotulo => $valor)
+            <div class="k"><b>{{ $valor }}</b><span>{{ $rotulo }}</span></div>
         @endforeach
     </div>
 
     <div class="pn">
         <div class="tw">
             <table class="admin-table">
-                @if ($section === 'alunos')
+                @if ($seccao === 'alunos')
                     <thead>
                         <tr>
                             <th>Nome</th>
@@ -126,21 +126,21 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @forelse ($rows as $row)
+                        @forelse ($linhas as $linha)
                             <tr>
-                                <td>{{ $row->name }}</td>
-                                <td>{{ $row->phone }}</td>
-                                <td>{{ $row->province ?: '—' }}</td>
-                                <td>{{ $row->created_at?->format('d/m/Y') }}</td>
-                                <td class="n">{{ $row->enrollments_count }}</td>
-                                <td class="n">{{ kz($row->spent ?? 0) }}</td>
-                                <td class="n">{{ kz($row->balance) }}</td>
-                                <td><span class="tag {{ $tagClass($row->status) }}">{{ $row->status }}</span></td>
+                                <td>{{ $linha->name }}</td>
+                                <td>{{ $linha->phone }}</td>
+                                <td>{{ $linha->province ?: '—' }}</td>
+                                <td>{{ $linha->created_at?->format('d/m/Y') }}</td>
+                                <td class="n">{{ $linha->enrollments_count }}</td>
+                                <td class="n">{{ kz($linha->spent ?? 0) }}</td>
+                                <td class="n">{{ kz($linha->balance) }}</td>
+                                <td><span class="tag {{ $classeEtiqueta($linha->status) }}">{{ $linha->status }}</span></td>
                                 <td>
-                                    <form method="POST" action="{{ route('admin.students.status', $row) }}">
+                                    <form method="POST" action="{{ route('admin.students.status', $linha) }}">
                                         @csrf
                                         <button class="btn ghost" type="submit">
-                                            {{ $row->isSuspended() ? 'Reativar' : 'Suspender' }}
+                                            {{ $linha->isSuspended() ? 'Reativar' : 'Suspender' }}
                                         </button>
                                     </form>
                                 </td>
@@ -149,7 +149,7 @@
                             <tr><td colspan="9" class="meta">Nenhum aluno encontrado.</td></tr>
                         @endforelse
                     </tbody>
-                @elseif ($section === 'movimentos')
+                @elseif ($seccao === 'movimentos')
                     <thead>
                         <tr>
                             <th>Data</th>
@@ -162,23 +162,23 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @forelse ($rows as $row)
+                        @forelse ($linhas as $linha)
                             <tr>
-                                <td>{{ $row->created_at?->format('d/m/Y H:i') }}</td>
-                                <td>{{ $row->user?->name ?? '—' }}</td>
-                                <td>{{ $row->type === 'carga' ? 'Entrada' : 'Saída' }}</td>
-                                <td>{{ $row->description }}</td>
-                                <td>{{ $row->method ?: '—' }}</td>
-                                <td><span class="tag {{ $tagClass($row->status) }}">{{ $row->status }}</span></td>
-                                <td class="n {{ $row->type === 'carga' ? 'pos' : 'neg' }}">
-                                    {{ $row->type === 'carga' ? '+' : '-' }}{{ kz($row->amount) }}
+                                <td>{{ $linha->created_at?->format('d/m/Y H:i') }}</td>
+                                <td>{{ $linha->user?->name ?? '—' }}</td>
+                                <td>{{ $linha->type === 'carga' ? 'Entrada' : 'Saída' }}</td>
+                                <td>{{ $linha->description }}</td>
+                                <td>{{ $linha->method ?: '—' }}</td>
+                                <td><span class="tag {{ $classeEtiqueta($linha->status) }}">{{ $linha->status }}</span></td>
+                                <td class="n {{ $linha->type === 'carga' ? 'pos' : 'neg' }}">
+                                    {{ $linha->type === 'carga' ? '+' : '-' }}{{ kz($linha->amount) }}
                                 </td>
                             </tr>
                         @empty
                             <tr><td colspan="7" class="meta">Nenhum movimento encontrado.</td></tr>
                         @endforelse
                     </tbody>
-                @elseif ($section === 'matriculas')
+                @elseif ($seccao === 'matriculas')
                     <thead>
                         <tr>
                             <th>Data</th>
@@ -191,26 +191,26 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @forelse ($rows as $row)
+                        @forelse ($linhas as $linha)
                             @php
-                                $total = $row->course?->lessons->count() ?? 0;
-                                $done = (int) $row->completed_lessons;
-                                $percent = $total > 0 ? (int) round($done / $total * 100) : 0;
+                                $total = $linha->course?->lessons->count() ?? 0;
+                                $concluidas = (int) $linha->completed_lessons;
+                                $percentagem = $total > 0 ? (int) round($concluidas / $total * 100) : 0;
                             @endphp
                             <tr>
-                                <td>{{ $row->enrolled_at?->format('d/m/Y') }}</td>
-                                <td>{{ $row->user?->name ?? '—' }}</td>
-                                <td>{{ $row->course?->title ?? '—' }}</td>
-                                <td>{{ $done }}/{{ $total }}</td>
-                                <td>{{ $percent }}%</td>
+                                <td>{{ $linha->enrolled_at?->format('d/m/Y') }}</td>
+                                <td>{{ $linha->user?->name ?? '—' }}</td>
+                                <td>{{ $linha->course?->title ?? '—' }}</td>
+                                <td>{{ $concluidas }}/{{ $total }}</td>
+                                <td>{{ $percentagem }}%</td>
                                 <td>
-                                    @if (\App\Models\Certificate::where('user_id', $row->user_id)->where('course_id', $row->course_id)->exists())
+                                    @if (\App\Models\Certificate::where('user_id', $linha->user_id)->where('course_id', $linha->course_id)->exists())
                                         <span class="tag ok">Emitido</span>
                                     @else
                                         <span class="meta">—</span>
                                     @endif
                                 </td>
-                                <td class="n">{{ kz($row->price_paid) }}</td>
+                                <td class="n">{{ kz($linha->price_paid) }}</td>
                             </tr>
                         @empty
                             <tr><td colspan="7" class="meta">Nenhuma matrícula encontrada.</td></tr>
@@ -227,13 +227,13 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @forelse ($rows as $row)
+                        @forelse ($linhas as $linha)
                             <tr>
-                                <td><strong>{{ $row->code }}</strong></td>
-                                <td>{{ $row->student_name }}</td>
-                                <td>{{ $row->course?->title ?? '—' }}</td>
-                                <td>{{ $row->issued_at?->format('d/m/Y') }}</td>
-                                <td><a class="lk" href="{{ route('certificates.verify', $row->code) }}">Abrir</a></td>
+                                <td><strong>{{ $linha->code }}</strong></td>
+                                <td>{{ $linha->student_name }}</td>
+                                <td>{{ $linha->course?->title ?? '—' }}</td>
+                                <td>{{ $linha->issued_at?->format('d/m/Y') }}</td>
+                                <td><a class="lk" href="{{ route('certificates.verify', $linha->code) }}">Abrir</a></td>
                             </tr>
                         @empty
                             <tr><td colspan="5" class="meta">Nenhum certificado encontrado.</td></tr>
@@ -243,6 +243,6 @@
             </table>
         </div>
 
-        {{ $rows->links('pagination.custom') }}
+        {{ $linhas->links('pagination.custom') }}
     </div>
 @endsection

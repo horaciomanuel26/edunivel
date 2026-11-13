@@ -8,6 +8,8 @@ use Illuminate\Support\Str;
 
 class Lesson extends Model
 {
+    protected $table = 'aulas';
+
     protected $fillable = ['course_id', 'position', 'title', 'youtube_url'];
 
     public function course(): BelongsTo

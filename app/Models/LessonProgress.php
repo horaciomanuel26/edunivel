@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class LessonProgress extends Model
 {
-    protected $table = 'lesson_progress';
+    protected $table = 'progresso_aulas';
 
     protected $fillable = ['user_id', 'lesson_id', 'completed_at'];
 

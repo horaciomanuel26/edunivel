@@ -14,72 +14,72 @@ class WalletController extends Controller
 {
     public function index(Request $request): View
     {
-        $user = auth()->user();
-        $filter = (string) $request->query('tipo', '');
+        $utilizador = auth()->user();
+        $filtro = (string) $request->query('tipo', '');
 
-        $completed = $user->transactions()->completed();
+        $concluidos = $utilizador->transactions()->completed();
 
-        $entries = (clone $completed)->where('type', 'carga')->sum('amount');
-        $exits = (clone $completed)->where('type', '!=', 'carga')->sum('amount');
-        $monthSpend = (clone $completed)
+        $entradas = (clone $concluidos)->where('type', 'carga')->sum('amount');
+        $saidas = (clone $concluidos)->where('type', '!=', 'carga')->sum('amount');
+        $gastoMes = (clone $concluidos)
             ->where('type', '!=', 'carga')
             ->whereBetween('created_at', [now()->startOfMonth(), now()->endOfMonth()])
             ->sum('amount');
-        $pending = $user->transactions()->where('status', '!=', 'concluido')->count();
+        $pendentes = $utilizador->transactions()->where('status', '!=', 'concluido')->count();
 
-        $transactions = $user->transactions()
-            ->when($filter === 'carga', fn ($q) => $q->where('type', 'carga'))
-            ->when($filter === 'compra', fn ($q) => $q->where('type', '!=', 'carga'))
+        $movimentos = $utilizador->transactions()
+            ->when($filtro === 'carga', fn ($query) => $query->where('type', 'carga'))
+            ->when($filtro === 'compra', fn ($query) => $query->where('type', '!=', 'carga'))
             ->latest()
             ->get();
 
-        $months = collect(range(5, 0))->map(fn (int $i) => now()->startOfMonth()->subMonths($i));
+        $meses = collect(range(5, 0))->map(fn (int $i) => now()->startOfMonth()->subMonths($i));
 
-        $chart = $months->map(function (Carbon $month) use ($user) {
+        $grafico = $meses->map(function (Carbon $mes) use ($utilizador) {
             return [
-                'label' => $month->locale('pt')->translatedFormat('M'),
-                'in' => (float) $user->transactions()->completed()
+                'label' => $mes->locale('pt')->translatedFormat('M'),
+                'in' => (float) $utilizador->transactions()->completed()
                     ->where('type', 'carga')
-                    ->whereBetween('created_at', [$month->copy()->startOfMonth(), $month->copy()->endOfMonth()])
+                    ->whereBetween('created_at', [$mes->copy()->startOfMonth(), $mes->copy()->endOfMonth()])
                     ->sum('amount'),
-                'out' => (float) $user->transactions()->completed()
+                'out' => (float) $utilizador->transactions()->completed()
                     ->where('type', '!=', 'carga')
-                    ->whereBetween('created_at', [$month->copy()->startOfMonth(), $month->copy()->endOfMonth()])
+                    ->whereBetween('created_at', [$mes->copy()->startOfMonth(), $mes->copy()->endOfMonth()])
                     ->sum('amount'),
             ];
         });
 
-        $chartMax = max(1, $chart->max(fn (array $row) => max($row['in'], $row['out'])));
+        $maximoGrafico = max(1, $grafico->max(fn (array $linha) => max($linha['in'], $linha['out'])));
 
         return view('student.wallet', compact(
-            'user', 'transactions', 'filter', 'entries', 'exits', 'monthSpend', 'pending', 'chart', 'chartMax'
+            'utilizador', 'movimentos', 'filtro', 'entradas', 'saidas', 'gastoMes', 'pendentes', 'grafico', 'maximoGrafico'
         ));
     }
 
     public function topUp(Request $request): RedirectResponse
     {
-        $data = $request->validate([
+        $dados = $request->validate([
             'amount' => ['required', 'numeric', 'min:1000', 'max:1000000'],
         ], [
             'amount.min' => 'O valor mínimo de carregamento é :min Kz.',
         ]);
 
-        $user = $request->user();
-        $amount = (float) $data['amount'];
+        $utilizador = $request->user();
+        $valor = (float) $dados['amount'];
 
-        DB::transaction(function () use ($user, $amount) {
-            $user->increment('balance', $amount);
+        DB::transaction(function () use ($utilizador, $valor) {
+            $utilizador->increment('balance', $valor);
 
             Transaction::create([
-                'user_id' => $user->id,
+                'user_id' => $utilizador->id,
                 'type' => 'carga',
-                'amount' => $amount,
+                'amount' => $valor,
                 'description' => 'Carregamento '.config('brand.payment_short'),
                 'method' => config('brand.payment'),
                 'status' => 'concluido',
             ]);
         });
 
-        return redirect()->route('wallet')->with('status', 'Carregamento de '.kz($amount).' concluído com sucesso.');
+        return redirect()->route('wallet')->with('status', 'Carregamento de '.kz($valor).' concluído com sucesso.');
     }
 }

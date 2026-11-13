@@ -25,27 +25,27 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @forelse ($courses as $course)
+                    @forelse ($cursos as $curso)
                         <tr>
                             <td>
-                                <strong>{{ $course->title }}</strong>
-                                <div class="meta">{{ $course->instructor }} · {{ $course->hours }} h</div>
+                                <strong>{{ $curso->title }}</strong>
+                                <div class="meta">{{ $curso->instructor }} · {{ $curso->hours }} h</div>
                             </td>
-                            <td>{{ $course->category }}</td>
-                            <td class="n">{{ $course->lessons_count }}</td>
-                            <td class="n">{{ $course->enrollments_count }}</td>
-                            <td class="n">{{ $course->certificates_count }}</td>
-                            <td class="n">{{ kz($course->price) }}</td>
+                            <td>{{ $curso->category }}</td>
+                            <td class="n">{{ $curso->lessons_count }}</td>
+                            <td class="n">{{ $curso->enrollments_count }}</td>
+                            <td class="n">{{ $curso->certificates_count }}</td>
+                            <td class="n">{{ kz($curso->price) }}</td>
                             <td>
-                                <span class="tag {{ $course->active ? 'ok' : 'bad' }}">
-                                    {{ $course->active ? 'Publicado' : 'Oculto' }}
+                                <span class="tag {{ $curso->active ? 'ok' : 'bad' }}">
+                                    {{ $curso->active ? 'Publicado' : 'Oculto' }}
                                 </span>
                             </td>
                             <td>
                                 <div class="admin-actions">
-                                    <a class="btn ghost" href="{{ route('admin.courses.edit', $course) }}">Editar</a>
-                                    <a class="btn ghost" href="{{ route('courses.show', $course) }}" target="_blank" rel="noopener">Ver</a>
-                                    <form method="POST" action="{{ route('admin.courses.destroy', $course) }}"
+                                    <a class="btn ghost" href="{{ route('admin.courses.edit', $curso) }}">Editar</a>
+                                    <a class="btn ghost" href="{{ route('courses.show', $curso) }}" target="_blank" rel="noopener">Ver</a>
+                                    <form method="POST" action="{{ route('admin.courses.destroy', $curso) }}"
                                           onsubmit="return confirm('Eliminar este curso, as aulas e as matrículas associadas?')">
                                         @csrf
                                         @method('DELETE')

@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Enrollment extends Model
 {
+    protected $table = 'matriculas';
+
     protected $fillable = ['user_id', 'course_id', 'price_paid', 'enrolled_at'];
 
     protected function casts(): array
