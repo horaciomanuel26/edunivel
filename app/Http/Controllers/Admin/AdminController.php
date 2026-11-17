@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Certificate;
 use App\Models\Course;
 use App\Models\Enrollment;
+use App\Models\InstructorApplication;
 use App\Models\Lesson;
 use App\Models\Transaction;
 use App\Models\User;
@@ -30,6 +31,7 @@ class AdminController extends Controller
         $carregamentos = (float) Transaction::completed()->where('type', 'carga')->sum('amount');
         $carteiras = (float) User::students()->sum('balance');
         $pendentes = Transaction::where('status', '!=', 'concluido')->count();
+        $candidaturasPendentes = InstructorApplication::pendentes()->count();
 
         $totalAulas = Lesson::query()
             ->select('course_id', DB::raw('count(*) as total'))
@@ -59,6 +61,7 @@ class AdminController extends Controller
             ['value' => $certificados, 'label' => 'Certificados emitidos'],
             ['value' => kz($carteiras), 'label' => 'Saldo nas carteiras'],
             ['value' => $pendentes, 'label' => 'Pagamentos pendentes/falhados'],
+            ['value' => $candidaturasPendentes, 'label' => 'Candidaturas a formador'],
         ];
 
         $meses = collect(range(5, 0))->map(fn (int $i) => now()->startOfMonth()->subMonths($i));
@@ -121,7 +124,7 @@ class AdminController extends Controller
 
         return view('admin.dashboard', compact(
             'indicadores', 'mensal', 'maximoGrafico', 'cursosTop', 'provinciasTop', 'alunosTop',
-            'distribuicaoEstados', 'recentes', 'pendentes'
+            'distribuicaoEstados', 'recentes', 'pendentes', 'candidaturasPendentes'
         ));
     }
 

@@ -1,4 +1,6 @@
 @php
+    $candidaturasPendentes = \App\Models\InstructorApplication::pendentes()->count();
+
     $seccoes = [
         ['label' => 'Geral', 'url' => route('admin.dashboard'), 'active' => request()->routeIs('admin.dashboard'),
          'icon' => 'M3 3h8v8H3zM13 3h8v5h-8zM13 12h8v9h-8zM3 15h8v6H3z'],
@@ -12,6 +14,13 @@
          'icon' => 'M12 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM8.2 13.9L7 23l5-3 5 3-1.2-9.1'],
         ['label' => 'Cursos', 'url' => route('admin.courses.index'), 'active' => request()->routeIs('admin.courses.*'),
          'icon' => 'M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5zM4 19.5V21h16'],
+        ['label' => 'Candidaturas', 'url' => route('admin.applications.index'), 'active' => request()->routeIs('admin.applications.*'),
+         'badge' => $candidaturasPendentes,
+         'icon' => 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM19 8v6M22 11h-6'],
+        ['label' => 'Formadores', 'url' => route('admin.instructors.index'), 'active' => request()->routeIs('admin.instructors.*'),
+         'icon' => 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM16 11l2 2 4-4'],
+        ['label' => 'Categorias', 'url' => route('admin.categories.index'), 'active' => request()->routeIs('admin.categories.*'),
+         'icon' => 'M20.59 13.41 12 22 2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82zM7 7h.01'],
     ];
 @endphp
 <!DOCTYPE html>
@@ -40,7 +49,7 @@
 <body>
 <div class="app" id="app">
     <aside class="sb" aria-label="Menu lateral">
-        <a class="lgo" href="{{ route('admin.dashboard') }}" aria-label="Painel">
+        <a class="lgo" href="{{ route('home') }}" aria-label="Painel">
             <img src="{{ asset(brand('logos.white')) }}" alt="{{ brand('name') }}">
         </a>
 
@@ -49,6 +58,9 @@
                 <a class="sb-i" href="{{ $entrada['url'] }}" @if ($entrada['active']) aria-current="page" @endif>
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="{{ $entrada['icon'] }}"/></svg>
                     <span>{{ $entrada['label'] }}</span>
+                    @if (! empty($entrada['badge']))
+                        <span class="tag warn" style="margin-left:auto">{{ $entrada['badge'] }}</span>
+                    @endif
                 </a>
             @endforeach
         </div>

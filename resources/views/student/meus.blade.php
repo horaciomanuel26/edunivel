@@ -29,7 +29,7 @@
         <div class="grid">
             @forelse ($emAndamento as $matricula)
                 <a class="card" href="{{ route('classroom', $matricula->course) }}">
-                    <div class="cover">{{ $matricula->course->category }}</div>
+                    @include('partials.course-cover', ['curso' => $matricula->course])
                     <div class="cb">
                         <h3>{{ $matricula->course->title }}</h3>
                         <span class="meta">{{ $matricula->course->instructor }} · {{ $matricula->course->lessons->count() }} aulas · {{ $matricula->course->hours }} h</span>
@@ -49,7 +49,7 @@
             <div class="grid">
                 @foreach ($concluidos as $matricula)
                     <a class="card" href="{{ route('certificates.show', $matricula->course) }}">
-                        <div class="cover">{{ $matricula->course->category }}</div>
+                        @include('partials.course-cover', ['curso' => $matricula->course])
                         <div class="cb">
                             <h3>{{ $matricula->course->title }}</h3>
                             <span class="meta">{{ $matricula->course->instructor }} · {{ $matricula->course->hours }} h</span>

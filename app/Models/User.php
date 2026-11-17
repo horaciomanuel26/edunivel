@@ -2,14 +2,16 @@
 
 namespace App\Models;
 
+use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
 class User extends Authenticatable
 {
-    /** @use HasFactory<\Database\Factories\UserFactory> */
+    /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
     /**
@@ -21,6 +23,7 @@ class User extends Authenticatable
         'phone',
         'province',
         'role',
+        'formador_code',
         'status',
         'balance',
         'password',
@@ -63,9 +66,52 @@ class User extends Authenticatable
         return $this->hasMany(LessonProgress::class);
     }
 
+    public function instructorApplications(): HasMany
+    {
+        return $this->hasMany(InstructorApplication::class);
+    }
+
+    public function latestInstructorApplication(): HasOne
+    {
+        return $this->hasOne(InstructorApplication::class)->latestOfMany();
+    }
+
+    public function formadorCourses(): HasMany
+    {
+        return $this->hasMany(Course::class, 'formador_id');
+    }
+
     public function isAdmin(): bool
     {
         return $this->role === 'admin';
+    }
+
+    public function isFormador(): bool
+    {
+        return $this->role === 'formador';
+    }
+
+    public function canManageCourses(): bool
+    {
+        return $this->isAdmin() || $this->isFormador();
+    }
+
+    public static function generateFormadorCode(): string
+    {
+        $ultimo = static::query()
+            ->whereNotNull('formador_code')
+            ->pluck('formador_code')
+            ->map(fn (string $codigo) => (int) substr($codigo, 5))
+            ->max() ?? 0;
+
+        $numero = $ultimo + 1;
+
+        do {
+            $codigo = 'FORM-'.str_pad((string) $numero, 4, '0', STR_PAD_LEFT);
+            $numero++;
+        } while (static::query()->where('formador_code', $codigo)->exists());
+
+        return $codigo;
     }
 
     public function isSuspended(): bool

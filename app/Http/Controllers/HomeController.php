@@ -13,7 +13,7 @@ class HomeController extends Controller
             ->active()
             ->withCount('lessons')
             ->orderBy('id')
-            ->take(3)
+            ->take(10)
             ->get();
 
         return view('home', compact('cursos'));

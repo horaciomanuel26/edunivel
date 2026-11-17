@@ -10,6 +10,22 @@
             <a class="btn" href="{{ route('admin.courses.create') }}">Novo curso</a>
         </div>
 
+        @if ($formador || $categoria !== '')
+            <div class="alert info" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+                <span>
+                    A mostrar
+                    @if ($formador)
+                        cursos de <strong>{{ $formador->name }}</strong>
+                    @endif
+                    @if ($formador && $categoria !== '') e @endif
+                    @if ($categoria !== '')
+                        a categoria <strong>{{ $categoria }}</strong>
+                    @endif.
+                </span>
+                <a class="btn ghost" href="{{ route('admin.courses.index') }}">Limpar filtros</a>
+            </div>
+        @endif
+
         <div class="tw">
             <table class="admin-table">
                 <thead>
@@ -28,8 +44,16 @@
                     @forelse ($cursos as $curso)
                         <tr>
                             <td>
-                                <strong>{{ $curso->title }}</strong>
-                                <div class="meta">{{ $curso->instructor }} · {{ $curso->hours }} h</div>
+                                <div style="display:flex;gap:10px;align-items:center">
+                                    @if ($curso->cover_path)
+                                        <img src="{{ $curso->coverUrl() }}" alt=""
+                                             style="width:54px;height:38px;object-fit:cover;border-radius:6px;border:1px solid var(--line)">
+                                    @endif
+                                    <div>
+                                        <strong>{{ $curso->title }}</strong>
+                                        <div class="meta">{{ $curso->instructor }} · {{ $curso->hours }} h</div>
+                                    </div>
+                                </div>
                             </td>
                             <td>{{ $curso->category }}</td>
                             <td class="n">{{ $curso->lessons_count }}</td>

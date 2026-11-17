@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Category;
 use App\Models\Certificate;
 use App\Models\Course;
 use App\Models\Enrollment;
@@ -53,6 +54,10 @@ class DatabaseSeeder extends Seeder
                 'password' => 'password',
             ]
         );
+
+        foreach (['Programação', 'Design', 'Escritório'] as $nome) {
+            Category::firstOrCreate(['nome' => $nome]);
+        }
 
         $courses = [
             [

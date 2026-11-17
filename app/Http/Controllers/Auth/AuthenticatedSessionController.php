@@ -22,9 +22,11 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
-        $destino = $request->user()->isAdmin()
-            ? route('admin.dashboard')
-            : route('meus');
+        $destino = match (true) {
+            $request->user()->isAdmin() => route('admin.dashboard'),
+            $request->user()->isFormador() => route('formador.dashboard'),
+            default => route('meus'),
+        };
 
         return redirect()->intended($destino);
     }

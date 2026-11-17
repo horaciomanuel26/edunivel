@@ -12,7 +12,7 @@
         </div>
     @endif
 
-    <form class="pn" method="POST" action="{{ $curso->exists ? route('admin.courses.update', $curso) : route('admin.courses.store') }}">
+    <form class="pn" method="POST" action="{{ $curso->exists ? route('admin.courses.update', $curso) : route('admin.courses.store') }}" enctype="multipart/form-data">
         @csrf
         @if ($curso->exists)
             @method('PUT')
@@ -20,7 +20,10 @@
 
         <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px">
             <h2 style="margin:0">{{ $curso->exists ? $curso->title : 'Dados do curso' }}</h2>
-            <a class="btn ghost" href="{{ route('admin.courses.index') }}">Voltar à lista</a>
+            <div class="admin-actions">
+                <a class="btn ghost" href="{{ route('admin.categories.index') }}">Categorias</a>
+                <a class="btn ghost" href="{{ route('admin.courses.index') }}">Voltar à lista</a>
+            </div>
         </div>
 
         <div class="admin-form">
@@ -29,7 +32,15 @@
             </label>
 
             <label>Categoria
-                <input type="text" name="category" value="{{ old('category', $curso->category) }}" required placeholder="Programação">
+                <select name="category" required>
+                    <option value="">Escolher…</option>
+                    @foreach ($categorias as $categoria)
+                        <option value="{{ $categoria }}" @selected(old('category', $curso->category) === $categoria)>{{ $categoria }}</option>
+                    @endforeach
+                </select>
+                @if ($categorias->isEmpty())
+                    <span class="meta">Ainda não há categorias. <a href="{{ route('admin.categories.index') }}">Criar a primeira</a>.</span>
+                @endif
             </label>
 
             <label>Formador
@@ -54,6 +65,20 @@
             <label class="wide">Descrição
                 <textarea name="description" maxlength="2000">{{ old('description', $curso->description) }}</textarea>
             </label>
+
+            <label class="wide">Capa do curso <span class="meta">(JPG, PNG ou WebP, até 4 MB)</span>
+                <input type="file" name="cover" accept="image/jpeg,image/png,image/webp">
+            </label>
+
+            @if ($curso->cover_path)
+                <div class="wide" style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:4px 0 12px">
+                    <img src="{{ $curso->coverUrl() }}" alt="Capa atual"
+                         style="width:220px;height:130px;object-fit:cover;border-radius:10px;border:1px solid var(--line)">
+                    <label style="display:flex;align-items:center;gap:8px;margin:0">
+                        <input type="checkbox" name="remove_cover" value="1"> Remover capa atual
+                    </label>
+                </div>
+            @endif
         </div>
 
         <button class="btn" type="submit">{{ $curso->exists ? 'Guardar alterações' : 'Criar curso' }}</button>

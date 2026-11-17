@@ -33,9 +33,17 @@
             @auth
                 @if (auth()->user()->isAdmin())
                     <a href="{{ route('admin.dashboard') }}" @if (request()->routeIs('admin.*')) aria-current="page" @endif>Painel</a>
+                @elseif (auth()->user()->isFormador())
+                    <a href="{{ route('formador.dashboard') }}" @if (request()->routeIs('formador.*')) aria-current="page" @endif>Painel do formador</a>
+                    <a href="{{ route('meus') }}" @if (request()->routeIs('meus')) aria-current="page" @endif>Meus cursos</a>
+                    <a href="{{ route('wallet') }}" id="nav-carteira" @if (request()->routeIs('wallet*')) aria-current="page" @endif>Carteira</a>
                 @else
                     <a href="{{ route('meus') }}" @if (request()->routeIs('meus')) aria-current="page" @endif>Meus cursos</a>
                     <a href="{{ route('wallet') }}" id="nav-carteira" @if (request()->routeIs('wallet*')) aria-current="page" @endif>Carteira</a>
+                    @php($candidatura = auth()->user()->latestInstructorApplication)
+                    @if (! $candidatura?->isPendente())
+                        <a href="{{ route('formador.candidatura') }}" @if (request()->routeIs('formador.candidatura*')) aria-current="page" @endif>Quero ser formador</a>
+                    @endif
                 @endif
                 <a href="{{ route('profile.edit') }}" @if (request()->routeIs('profile.*')) aria-current="page" @endif>{{ auth()->user()->name }}</a>
                 <form class="inline" method="POST" action="{{ route('logout') }}">

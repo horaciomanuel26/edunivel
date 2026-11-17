@@ -7,10 +7,6 @@
         <h1>Perfil</h1>
         <p class="sub">Atualiza os teus dados. O nome é o que aparece no certificado.</p>
 
-        @if (session('status') === 'Perfil atualizado.')
-            <div class="alert ok">{{ session('status') }}</div>
-        @endif
-
         <div class="two" style="align-items:start">
             <form class="panel" method="POST" action="{{ route('profile.update') }}">
                 @csrf
@@ -102,5 +98,38 @@
                 </form>
             </div>
         </div>
+
+        @unless ($utilizador->isAdmin())
+            @php($candidatura = $utilizador->latestInstructorApplication)
+
+            <div class="panel">
+                @if ($utilizador->isFormador())
+                    <h2>Formador</h2>
+                    <p class="meta">O teu perfil de formador está ativo. Podes criar cursos e acompanhar os teus alunos no painel.</p>
+                    <p>Código de formador: <strong>{{ $utilizador->formador_code }}</strong></p>
+                    <a class="btn" href="{{ route('formador.dashboard') }}">Abrir painel do formador</a>
+                @else
+                    <h2>Quero ser formador</h2>
+                    <p class="meta">
+                        Se tens experiência e um certificado de capacitação (INEFOP ou outra entidade),
+                        podes candidatar-te para criar cursos na plataforma.
+                    </p>
+
+                    @if ($candidatura?->isPendente())
+                        <p><span class="tag warn">Candidatura em análise</span></p>
+                        <button class="btn" type="button" disabled>Candidatura em análise</button>
+                        <p class="meta" style="margin:10px 0 0">A equipa vai analisar os teus dados e o certificado antes de dar uma resposta.</p>
+                    @elseif ($candidatura?->isRejeitada())
+                        <div class="alert err">
+                            <strong>Candidatura rejeitada.</strong>
+                            <p style="margin:6px 0 0">{{ $candidatura->motivo_rejeicao }}</p>
+                        </div>
+                        <a class="btn" href="{{ route('formador.candidatura') }}">Voltar a candidatar-me</a>
+                    @else
+                        <a class="btn" href="{{ route('formador.candidatura') }}">Quero ser formador</a>
+                    @endif
+                @endif
+            </div>
+        @endunless
     </div>
 @endsection

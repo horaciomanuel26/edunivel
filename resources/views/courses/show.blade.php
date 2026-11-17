@@ -71,7 +71,7 @@
             <div class="grid">
                 @foreach ($relacionados as $relacionado)
                     <a class="card" href="{{ route('courses.show', $relacionado) }}">
-                        <div class="cover">{{ $relacionado->category }}</div>
+                        @include('partials.course-cover', ['curso' => $relacionado])
                         <div class="cb">
                             <h3>{{ $relacionado->title }}</h3>
                             <span class="meta">{{ $relacionado->instructor }} · {{ $relacionado->lessons_count }} aulas · {{ $relacionado->hours }} h</span>
