@@ -30,10 +30,6 @@
                         @endif
                     </form>
 
-                    @if ($aula->watchUrl())
-                        <a class="btn ghost" href="{{ $aula->watchUrl() }}" target="_blank" rel="noopener">Abrir no YouTube</a>
-                    @endif
-
                     @if ($proxima)
                         <a class="btn ghost" href="{{ route('classroom', ['curso' => $curso, 'aula' => $proxima->id]) }}">Aula seguinte →</a>
                     @endif
@@ -46,20 +42,28 @@
                     <div class="bar"><i style="width:{{ $percentagem }}%"></i></div>
                     <span class="pct">{{ $percentagem }}% · {{ count($concluidas) }}/{{ $aulas->count() }} aulas</span>
 
-                    @if ($percentagem === 100)
+                    @if ($percentagem >= 80)
                         <a class="btn" href="{{ route('certificates.show', $curso) }}">Emitir certificado</a>
                     @else
-                        <span class="meta">Conclui todas as aulas para desbloquear o certificado.</span>
+                        <span class="meta">Conclui pelo menos 80% das aulas para desbloquear o certificado.</span>
                     @endif
                 </div>
 
-                @foreach ($aulas as $aulaItem)
-                    <a class="les"
-                       href="{{ route('classroom', ['curso' => $curso, 'aula' => $aulaItem->id]) }}"
-                       @if ($aulaItem->id === $aula->id) aria-current="true" @else aria-current="false" @endif>
-                        <span class="dot {{ in_array($aulaItem->id, $concluidas, true) ? 'on' : '' }}">{{ in_array($aulaItem->id, $concluidas, true) ? '✓' : '' }}</span>
-                        <span>{{ $aulaItem->position }}. {{ $aulaItem->title }}</span>
-                    </a>
+                @foreach ($aulas as $indice => $aulaItem)
+                    @php($bloqueada = $indice > ($indicePermitido ?? count($aulas) - 1))
+                    @if ($bloqueada)
+                        <span class="les" aria-current="false" aria-disabled="true" style="opacity:.5;cursor:not-allowed">
+                            <span class="dot"></span>
+                            <span>{{ $aulaItem->position }}. {{ $aulaItem->title }}</span>
+                        </span>
+                    @else
+                        <a class="les"
+                           href="{{ route('classroom', ['curso' => $curso, 'aula' => $aulaItem->id]) }}"
+                           @if ($aulaItem->id === $aula->id) aria-current="true" @else aria-current="false" @endif>
+                            <span class="dot {{ in_array($aulaItem->id, $concluidas, true) ? 'on' : '' }}">{{ in_array($aulaItem->id, $concluidas, true) ? '✓' : '' }}</span>
+                            <span>{{ $aulaItem->position }}. {{ $aulaItem->title }}</span>
+                        </a>
+                    @endif
                 @endforeach
             </aside>
         </div>

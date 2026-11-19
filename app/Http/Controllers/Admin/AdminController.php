@@ -49,7 +49,7 @@ class AdminController extends Controller
             $totalConcluidas = (int) ($concluidas[$matricula->user_id.'|'.$matricula->course_id]->done ?? 0);
             $total = (int) ($totalAulas[$matricula->course_id] ?? 0);
 
-            return $total > 0 && $totalConcluidas >= $total;
+            return $total > 0 && (int) round($totalConcluidas / $total * 100) >= 80;
         })->count();
 
         $indicadores = [
@@ -306,9 +306,9 @@ class AdminController extends Controller
         if ($filtros['progress'] === '0') {
             $query->whereRaw("$sqlConcluidas = 0");
         } elseif ($filtros['progress'] === '100') {
-            $query->whereRaw("$sqlConcluidas > 0 and $sqlConcluidas = $sqlTotal");
+            $query->whereRaw("$sqlTotal > 0 and ($sqlConcluidas * 5 >= $sqlTotal * 4)");
         } elseif ($filtros['progress'] === 'mid') {
-            $query->whereRaw("$sqlConcluidas > 0 and $sqlConcluidas < $sqlTotal");
+            $query->whereRaw("$sqlConcluidas > 0 and $sqlTotal > 0 and ($sqlConcluidas * 5 < $sqlTotal * 4)");
         }
 
         return $query->latest('enrolled_at');
@@ -353,7 +353,7 @@ class AdminController extends Controller
             ],
             'matriculas' => [
                 'Resultados' => (clone $base)->count(),
-                'Concluídas' => (clone $base)->whereRaw('(select count(*) from progresso_aulas inner join aulas on aulas.id = progresso_aulas.lesson_id where progresso_aulas.user_id = matriculas.user_id and aulas.course_id = matriculas.course_id) = (select count(*) from aulas where aulas.course_id = matriculas.course_id) and (select count(*) from aulas where aulas.course_id = matriculas.course_id) > 0')->count(),
+                'Concluídas' => (clone $base)->whereRaw('(select count(*) from aulas where aulas.course_id = matriculas.course_id) > 0 and ((select count(*) from progresso_aulas inner join aulas on aulas.id = progresso_aulas.lesson_id where progresso_aulas.user_id = matriculas.user_id and aulas.course_id = matriculas.course_id) * 5 >= (select count(*) from aulas where aulas.course_id = matriculas.course_id) * 4)')->count(),
                 'Receita' => kz((clone $base)->sum('price_paid')),
             ],
             'certificados' => [

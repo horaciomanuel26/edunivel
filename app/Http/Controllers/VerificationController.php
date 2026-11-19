@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Certificate;
+use App\Models\CertificateLayout;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
@@ -17,6 +18,10 @@ class VerificationController extends Controller
             ? Certificate::query()->with(['course', 'user'])->where('code', $codigo)->first()
             : null;
 
-        return view('verify', compact('codigo', 'certificado'));
+        return view('verify', [
+            'codigo' => $codigo,
+            'certificado' => $certificado,
+            'layout' => CertificateLayout::current(),
+        ]);
     }
 }

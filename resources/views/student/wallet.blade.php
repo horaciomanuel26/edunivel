@@ -74,6 +74,17 @@
                 </label>
 
                 <button class="btn" type="submit">Pagar com {{ brand('payment_short') }}</button>
+
+                @php($whatsappNumero = preg_replace('/\D+/', '', (string) brand('support_phone')))
+                <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--line,#e5e7eb)">
+                    <p class="meta" style="margin:0 0 10px">Também podes solicitar o carregamento via WhatsApp.</p>
+                    <a id="whatsapp-topup" class="btn ghost" href="https://wa.me/{{ $whatsappNumero }}" target="_blank" rel="noopener"
+                       data-phone="{{ $whatsappNumero }}"
+                       data-name="{{ $utilizador->name }}"
+                       data-user-phone="{{ $utilizador->phone }}"
+                       data-brand="{{ brand('name') }}">Carregar via WhatsApp</a>
+                </div>
+
                 <p class="note" style="margin-top:12px">Simulação. Na versão real o saldo só é creditado depois de o serviço de pagamento confirmar o pagamento ao servidor.</p>
             </form>
         </div>
@@ -132,5 +143,28 @@
                 if (input) { input.value = button.dataset.valor; input.focus(); }
             });
         });
+
+        (function () {
+            var link = document.getElementById('whatsapp-topup');
+            var input = document.querySelector('input[name="amount"]');
+            if (!link) { return; }
+
+            function atualizarWhatsapp() {
+                var valor = input && input.value ? String(input.value).trim() : '';
+                var mensagem = 'Olá, quero carregar a minha carteira ' + (link.dataset.brand || '') +
+                    '.\nNome: ' + (link.dataset.name || '') +
+                    '\nTelefone: ' + (link.dataset.userPhone || '');
+                if (valor) {
+                    mensagem += '\nValor: ' + valor + ' {{ brand('currency') }}';
+                }
+                link.href = 'https://wa.me/' + (link.dataset.phone || '') + '?text=' + encodeURIComponent(mensagem);
+            }
+
+            if (input) {
+                input.addEventListener('input', atualizarWhatsapp);
+                input.addEventListener('change', atualizarWhatsapp);
+            }
+            atualizarWhatsapp();
+        })();
     </script>
 @endsection

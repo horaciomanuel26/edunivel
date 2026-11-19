@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\Admin\ApplicationController as AdminApplicationController;
 use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
+use App\Http\Controllers\Admin\CertificateLayoutController as AdminCertificateLayoutController;
 use App\Http\Controllers\Admin\CourseController as AdminCourseController;
 use App\Http\Controllers\Admin\InstructorController as AdminInstructorController;
 use App\Http\Controllers\CourseController;
@@ -51,6 +52,7 @@ Route::middleware(['auth', 'active'])->group(function () {
 
     Route::get('/certificado/{curso}', [CertificateController::class, 'show'])->name('certificates.show');
     Route::get('/certificado/{curso}/pdf', [CertificateController::class, 'pdf'])->name('certificates.pdf');
+    Route::get('/certificado/{curso}/descarregar', [CertificateController::class, 'download'])->name('certificates.download');
 
     Route::get('/perfil', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/perfil', [ProfileController::class, 'update'])->name('profile.update');
@@ -125,6 +127,9 @@ Route::middleware(['auth', 'active', 'admin'])
         Route::delete('/cursos/{curso}/aulas/{aula}', [AdminCourseController::class, 'destroyLesson'])->name('lessons.destroy');
 
         Route::get('/relatorios/{relatorio}', [AdminController::class, 'pdf'])->name('pdf');
+
+        Route::get('/configuracao/certificado', [AdminCertificateLayoutController::class, 'edit'])->name('certificate-layout.edit');
+        Route::put('/configuracao/certificado', [AdminCertificateLayoutController::class, 'update'])->name('certificate-layout.update');
 
         Route::get('/{seccao}', [AdminController::class, 'section'])->name('section');
         Route::get('/{seccao}/csv', [AdminController::class, 'csv'])->name('csv');

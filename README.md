@@ -19,8 +19,8 @@ Esta versão do código está preservada na branch **`seguranca`**. O desenvolvi
 ### Área do aluno
 - Carteira digital (`Edu Nível Pay`) com carregamentos via **Multicaixa Express**.
 - Compra de cursos com saldo da carteira e registo de movimentos.
-- Sala de aula com lista de aulas (vídeos do YouTube) e marcação de progresso.
-- Emissão de certificado ao concluir todas as aulas, com download em PDF.
+- Sala de aula com lista de aulas (vídeos do YouTube), progressão sequencial e marcação de progresso.
+- Emissão de certificado ao concluir pelo menos 80% das aulas, com download em PDF.
 - Gestão de perfil e candidatura para se tornar formador.
 
 ### Área do formador
@@ -35,6 +35,7 @@ Esta versão do código está preservada na branch **`seguranca`**. O desenvolvi
 - Gestão de categorias, cursos, aulas e formadores.
 - Gestão de alunos, incluindo ativar/suspender contas.
 - Exportação de relatórios em **PDF** e **CSV**.
+- Configuração do layout dos certificados (cores, textos, moldura, logótipo, código de verificação e assinaturas) em `/admin/configuracao/certificado`.
 
 ---
 
@@ -49,7 +50,7 @@ Esta versão do código está preservada na branch **`seguranca`**. O desenvolvi
 | **Laravel Breeze** | Autenticação (login, registo, recuperação de palavra-passe e perfil) |
 | **Eloquent ORM** | Modelos e relacionamentos: `User`, `Course`, `Lesson`, `Enrollment`, `LessonProgress`, `Transaction`, `Certificate`, `Category`, `InstructorApplication` |
 | **SQLite** | Base de dados local (`database/database.sqlite`); pode-se trocar para MySQL/MariaDB no `.env` |
-| **mPDF + mpdf/qrcode** | Geração dos certificados e relatórios em PDF (A4, retrato/paisagem, QR code de verificação) |
+| **mPDF** | Geração dos certificados e relatórios em PDF (A4, retrato/paisagem) |
 | **Laravel Pint** | Formatação automática do código PHP |
 | **PHPUnit + Mockery** | Testes automatizados |
 | **Laravel Pail** | Visualização dos logs em tempo real |
@@ -128,6 +129,32 @@ Alternativamente, `composer dev` inicia em simultâneo o servidor, a fila, os lo
 | Aluno | `924000222` | `password` |
 
 > Estas credenciais são apenas para desenvolvimento. Altera-as antes de colocar a aplicação em produção, assim como o `APP_DEBUG`, a `APP_KEY` e os dados de pagamento.
+
+---
+
+## Certificados
+
+O layout dos certificados é configurado no painel de administração, em **`/admin/configuracao/certificado`** (menu lateral *Layout do certificado*). Aí podes alterar:
+
+- orientação do PDF (horizontal ou vertical), moldura, cor principal e cor de destaque;
+- título, subtítulo, introdução, texto principal, identificação digital e rodapé;
+- tamanho do título e do nome do aluno;
+- logótipo, descrição da formação, carga horária, código de verificação e assinatura do participante (mostrar ou ocultar).
+
+O certificado inclui: logótipo da instituição, nome do participante, descrição da formação, carga horária (quando existe), data de emissão, código único de validação e o nome digital do aluno com espaço para assinar. A direção e o formador aparecem apenas como identificação digital ("Emitido digitalmente por..."), sem linha de assinatura.
+
+Os textos aceitam variáveis que são preenchidas com os dados de cada aluno: `{aluno}`, `{curso}`, `{descricao}`, `{horas}`, `{formador}`, `{codigo}`, `{data}` e `{cidade}`.
+
+As definições ficam guardadas na tabela `configuracoes_certificado` (uma única linha). Os valores iniciais estão em `config/certificate.php` e só são usados na primeira criação. Depois de alterar o layout, basta executar `php artisan migrate` se a tabela ainda não existir.
+
+### Download pelo aluno
+
+Na página do certificado (`/certificado/{curso}`), o aluno tem dois botões:
+
+- **Descarregar PDF** → `/certificado/{curso}/descarregar`: o navegador guarda o ficheiro (`Content-Disposition: attachment`);
+- **Abrir PDF** → `/certificado/{curso}/pdf`: abre o PDF no navegador (`inline`).
+
+Ambos os PDFs são gerados com o layout atual e só ficam disponíveis depois de concluído pelo menos 80% das aulas do curso.
 
 ---
 

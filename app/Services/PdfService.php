@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Certificate;
+use App\Models\CertificateLayout;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\File;
 use Mpdf\Config\ConfigVariables;
@@ -13,24 +14,28 @@ use Mpdf\Output\Destination;
 class PdfService
 {
     /**
-     * PDF do certificado, em A4 horizontal (landscape).
+     * PDF do certificado, com o layout definido no painel de administração.
+     *
+     * @param  bool  $download  true => o browser guarda o ficheiro; false => abre inline
      */
-    public function certificate(Certificate $certificate): Response
+    public function certificate(Certificate $certificate, bool $download = false): Response
     {
-        $mpdf = $this->makeMpdf('landscape');
-        $mpdf->SetTitle('Certificado '.$certificate->code);
+        $layout = CertificateLayout::current();
+        $mpdf = $this->makeMpdf($layout->orientation);
+        $mpdf->SetTitle($layout->title.' '.$certificate->code);
         $mpdf->SetAuthor(config('brand.name'));
         $mpdf->SetSubject('Certificado de conclusão — '.$certificate->course->title);
 
         $html = view('pdf.certificate', [
             'certificate' => $certificate,
-            'logo' => $this->localPath(config('brand.logos.color')),
+            'layout' => $layout,
+            'logo' => $layout->show_logo ? $this->localPath($layout->logo) : null,
             'verifyUrl' => route('certificates.verify', $certificate->code),
         ])->render();
 
         $mpdf->WriteHTML($html);
 
-        return $this->response($mpdf, 'certificado-'.$certificate->code.'.pdf');
+        return $this->response($mpdf, 'certificado-'.$certificate->code.'.pdf', $download);
     }
 
     /**
@@ -98,13 +103,14 @@ class PdfService
         ]);
     }
 
-    private function response(Mpdf $mpdf, string $filename): Response
+    private function response(Mpdf $mpdf, string $filename, bool $download = false): Response
     {
         $content = $mpdf->Output($filename, Destination::STRING_RETURN);
+        $disposition = $download ? 'attachment' : 'inline';
 
         return response($content, 200, [
             'Content-Type' => 'application/pdf',
-            'Content-Disposition' => 'inline; filename="'.$filename.'"',
+            'Content-Disposition' => $disposition.'; filename="'.$filename.'"',
             'Content-Length' => (string) strlen($content),
             'Cache-Control' => 'private, max-age=0, must-revalidate',
         ]);

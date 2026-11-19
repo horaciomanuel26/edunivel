@@ -15,6 +15,8 @@ class HomeController extends Controller
             ->orderBy('id')
             ->take(10)
             ->get();
+        
+        //dd($cursos);
 
         return view('home', compact('cursos'));
     }

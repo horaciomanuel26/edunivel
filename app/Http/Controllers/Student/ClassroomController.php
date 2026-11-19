@@ -22,14 +22,25 @@ class ClassroomController extends Controller
 
         abort_if($aulas->isEmpty(), 404, 'Este curso ainda não tem aulas.');
 
-        $aula = $aulas->firstWhere('id', (int) $request->query('aula')) ?? $aulas->first();
-
         $concluidas = LessonProgress::query()
             ->where('user_id', $request->user()->id)
             ->whereIn('lesson_id', $aulas->pluck('id'))
             ->pluck('lesson_id')
             ->map(fn ($id) => (int) $id)
             ->all();
+
+        $primeiraIncompleta = $aulas->first(fn (Lesson $item) => ! in_array($item->id, $concluidas, true));
+        $indicePermitido = $primeiraIncompleta
+            ? $aulas->search(fn (Lesson $item) => $item->id === $primeiraIncompleta->id)
+            : $aulas->count() - 1;
+
+        $aulaPedida = $aulas->firstWhere('id', (int) $request->query('aula'));
+        $aula = $aulaPedida ?? $primeiraIncompleta ?? $aulas->first();
+
+        $indicePedida = $aulas->search(fn (Lesson $item) => $item->id === $aula->id);
+        if ($indicePedida !== false && $indicePedida > $indicePermitido) {
+            $aula = $aulas->get($indicePermitido);
+        }
 
         $percentagem = (int) round(count($concluidas) / $aulas->count() * 100);
         $posicao = $aulas->search(fn (Lesson $item) => $item->id === $aula->id);
@@ -43,6 +54,7 @@ class ClassroomController extends Controller
             'percentagem' => $percentagem,
             'proxima' => $proxima,
             'matricula' => $matricula,
+            'indicePermitido' => $indicePermitido,
         ]);
     }
 

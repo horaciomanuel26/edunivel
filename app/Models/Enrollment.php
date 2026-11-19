@@ -50,6 +50,6 @@ class Enrollment extends Model
 
     public function isCompleted(): bool
     {
-        return $this->progressPercent() === 100;
+        return $this->progressPercent() >= 80;
     }
 }

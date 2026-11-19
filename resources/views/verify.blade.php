@@ -24,19 +24,40 @@
                 </div>
 
                 <div class="cert">
-                    <h1>Certificado de Conclusão</h1>
-                    <p>Certifica-se que</p>
+                    @if ($layout->show_logo)
+                        <img src="{{ asset($layout->logo) }}" alt="{{ brand('name') }}" style="height:60px;margin-bottom:10px">
+                    @endif
+                    <h1>{{ certificate_text($layout->title, $certificado) }}</h1>
+                    <p>{{ certificate_text($layout->lead, $certificado) }}</p>
                     <div class="nm">{{ $certificado->student_name }}</div>
-                    <p>
-                        concluiu com aproveitamento o curso <strong>{{ $certificado->course->title }}</strong>,
-                        com carga horária de <strong>{{ $certificado->course->hours }} horas</strong>,
-                        ministrado por <strong>{{ $certificado->course->instructor }}</strong>.
-                    </p>
+                    <p>{{ certificate_text($layout->body, $certificado) }}</p>
+
+                    @if ($layout->show_description && trim((string) $certificado->course->description) !== '')
+                        <p class="small">{{ $certificado->course->description }}</p>
+                    @endif
+
+                    @if ($layout->show_hours && (int) $certificado->course->hours > 0)
+                        <p class="small">Carga horária: {{ (int) $certificado->course->hours }} horas</p>
+                    @endif
+
                     <p class="meta">{{ brand('city') }}, {{ pt_date($certificado->issued_at) }}</p>
-                    <div class="sig">
-                        <span>Direção pedagógica</span>
-                        <span>{{ $certificado->course->instructor }}</span>
-                    </div>
+
+                    @if ($layout->show_student_signature)
+                        <div class="sig">
+                            <span style="padding-top:18px;min-width:220px">
+                                <strong>{{ $certificado->student_name }}</strong><br>
+                                <small>{{ certificate_text($layout->student_signature_label, $certificado) }}</small>
+                            </span>
+                        </div>
+                    @endif
+
+                    @if ($layout->show_signatures)
+                        <p class="meta" style="margin-top:12px">
+                            Emitido digitalmente por {{ certificate_text($layout->signature_left, $certificado) }} ·
+                            {{ certificate_text($layout->signature_right, $certificado) }}
+                        </p>
+                    @endif
+
                     <p class="meta" style="margin-top:26px">
                         Código de verificação: <strong>{{ $certificado->code }}</strong>
                     </p>

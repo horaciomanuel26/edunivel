@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Certificate;
 use Illuminate\Support\Carbon;
 
 if (! function_exists('kz')) {
@@ -24,11 +25,35 @@ if (! function_exists('brand')) {
     }
 }
 
+if (! function_exists('certificate_text')) {
+    /**
+     * Preenche as variáveis de um texto de certificado com os dados do mesmo.
+     * Ex.: {aluno}, {curso}, {descricao}, {horas}, {formador}, {codigo}, {data}, {cidade}.
+     */
+    function certificate_text(?string $texto, ?Certificate $certificado = null): string
+    {
+        if ($certificado === null) {
+            return (string) $texto;
+        }
+
+        return strtr((string) $texto, [
+            '{aluno}' => $certificado->student_name,
+            '{curso}' => (string) $certificado->course->title,
+            '{descricao}' => (string) $certificado->course->description,
+            '{horas}' => (string) $certificado->course->hours,
+            '{formador}' => (string) $certificado->course->instructor,
+            '{codigo}' => $certificado->code,
+            '{data}' => pt_date($certificado->issued_at),
+            '{cidade}' => (string) config('brand.city'),
+        ]);
+    }
+}
+
 if (! function_exists('pt_date')) {
     /**
      * Data por extenso em português: "13 de novembro de 2026".
      */
-    function pt_date(\Illuminate\Support\Carbon|string|null $date): string
+    function pt_date(Carbon|string|null $date): string
     {
         if (! $date) {
             return '—';

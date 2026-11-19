@@ -1,6 +1,15 @@
 @php
-    $primary = config('brand.colors.primary');
-    $accent = config('brand.colors.accent');
+    $primary = $layout->primary_color;
+    $accent = $layout->accent_color;
+
+    $borda = match ($layout->frame_style) {
+        'double' => '3px double '.$primary,
+        'single' => '2px solid '.$primary,
+        default => '0',
+    };
+    $bordaInterna = $layout->frame_style === 'none' ? '0' : '1px solid '.$accent;
+
+    $render = fn (?string $texto): string => e(certificate_text($texto, $certificate));
 @endphp
 <!DOCTYPE html>
 <html lang="pt">
@@ -9,19 +18,23 @@
 <style>
     @page { margin: 0; }
     body { font-family: dejavusans, sans-serif; color: #1c1424; margin: 0; }
-    .frame { position: absolute; top: 10mm; left: 10mm; right: 10mm; bottom: 10mm; border: 3px double {{ $primary }}; padding: 10mm 18mm; text-align: center; }
-    .inner { border: 1px solid {{ $accent }}; padding: 14mm 10mm; height: 100%; }
+    .frame { position: absolute; top: 10mm; left: 10mm; right: 10mm; bottom: 10mm; border: {{ $borda }}; padding: 10mm 18mm; text-align: center; }
+    .inner { border: {{ $bordaInterna }}; padding: 14mm 10mm; height: 100%; }
     .logo { height: 20mm; margin-bottom: 4mm; }
-    h1 { font-family: caviardreams, dejavusans, sans-serif; font-size: 30pt; color: {{ $primary }}; margin: 0 0 2mm; letter-spacing: .5px; }
+    h1 { font-family: caviardreams, dejavusans, sans-serif; font-size: {{ $layout->title_size }}pt; color: {{ $primary }}; margin: 0 0 2mm; letter-spacing: .5px; }
     .eyebrow { font-size: 9pt; letter-spacing: 3px; text-transform: uppercase; color: {{ $accent }}; margin-bottom: 6mm; }
     .lead { font-size: 11pt; color: #5d5568; margin: 0; }
-    .name { font-family: caviardreams, dejavusans, sans-serif; font-size: 24pt; color: {{ $primary }}; border-bottom: 1.5px solid #d8cbe8; display: inline-block; padding: 0 8mm 2mm; margin: 6mm 0; }
+    .name { font-family: caviardreams, dejavusans, sans-serif; font-size: {{ $layout->name_size }}pt; color: {{ $primary }}; border-bottom: 1.5px solid #d8cbe8; display: inline-block; padding: 0 8mm 2mm; margin: 6mm 0; }
     .body { font-size: 11pt; line-height: 1.7; max-width: 210mm; margin: 0 auto; }
-    .body strong { color: {{ $primary }}; }
+    .description { font-size: 10pt; line-height: 1.6; color: #5d5568; max-width: 200mm; margin: 4mm auto 0; }
+    .hours { font-size: 10pt; color: {{ $primary }}; margin: 4mm 0 0; }
     .meta { font-size: 10pt; color: #5d5568; margin-top: 8mm; }
+    .footer { font-size: 9pt; color: {{ $accent }}; margin-top: 4mm; }
     .signatures { margin-top: 14mm; width: 100%; }
-    .signatures td { width: 50%; font-size: 9pt; color: #5d5568; padding-top: 8mm; }
-    .line { border-top: 1px solid #1c1424; margin: 0 10mm; padding-top: 2mm; }
+    .signatures td { font-size: 9pt; color: #5d5568; padding-top: 8mm; text-align: center; }
+    .sign-space { border-top: 1px solid #1c1424; margin: 0 18mm 3mm; height: 12mm; }
+    .digital-name { font-size: 10pt; color: {{ $primary }}; font-weight: bold; }
+    .digital-issuer { font-size: 8.5pt; color: #5d5568; margin-top: 6mm; }
     .code { margin-top: 6mm; font-size: 9pt; color: #5d5568; }
     .code strong { color: {{ $primary }}; letter-spacing: 1px; }
     .qr { position: absolute; right: 18mm; bottom: 16mm; }
@@ -31,30 +44,52 @@
 <body>
 <div class="frame">
     <div class="inner">
-        <img src="{{ $logo }}" class="logo" alt="{{ config('brand.name') }}">
-        <div class="eyebrow">Certificado de conclusão</div>
-        <h1>Certificado</h1>
+        @if ($layout->show_logo && $logo)
+            <img src="{{ $logo }}" class="logo" alt="{{ config('brand.name') }}">
+        @endif
 
-        <p class="lead">Certifica-se que</p>
+        <div class="eyebrow">{!! $render($layout->eyebrow) !!}</div>
+        <h1>{!! $render($layout->title) !!}</h1>
+
+        <p class="lead">{!! $render($layout->lead) !!}</p>
         <div class="name">{{ $certificate->student_name }}</div>
 
-        <p class="body">
-            concluiu com aproveitamento o curso
-            <strong>{{ $certificate->course->title }}</strong>,
-            com carga horária de <strong>{{ $certificate->course->hours }} horas</strong>,
-            ministrado por <strong>{{ $certificate->course->instructor }}</strong>.
-        </p>
+        <p class="body">{!! $render($layout->body) !!}</p>
+
+        @if ($layout->show_description && trim((string) $certificate->course->description) !== '')
+            <p class="description">{!! $render($certificate->course->description) !!}</p>
+        @endif
+
+        @if ($layout->show_hours && (int) $certificate->course->hours > 0)
+            <p class="hours">Carga horária: {{ (int) $certificate->course->hours }} horas</p>
+        @endif
 
         <p class="meta">
-            {{ config('brand.city') }}, {{ pt_date($certificate->issued_at) }}
+            {!! $render('{cidade}, {data}') !!}
         </p>
 
-        <table class="signatures">
-            <tr>
-                <td><div class="line">Direção pedagógica</div></td>
-                <td><div class="line">{{ $certificate->course->instructor }}</div></td>
-            </tr>
-        </table>
+        @if (trim((string) $layout->footer) !== '')
+            <p class="footer">{!! $render($layout->footer) !!}</p>
+        @endif
+
+        @if ($layout->show_student_signature)
+            <table class="signatures">
+                <tr>
+                    <td>
+                        <div class="sign-space"></div>
+                        <div class="digital-name">{{ $certificate->student_name }}</div>
+                        <div>{!! $render($layout->student_signature_label) !!}</div>
+                    </td>
+                </tr>
+            </table>
+        @endif
+
+        @if ($layout->show_signatures)
+            <p class="digital-issuer">
+                Emitido digitalmente por {!! $render($layout->signature_left) !!} ·
+                {!! $render($layout->signature_right) !!}
+            </p>
+        @endif
 
         <div class="code">
             Código de verificação: <strong>{{ $certificate->code }}</strong> ·
@@ -62,8 +97,5 @@
         </div>
     </div>
 </div>
-
-<barcode code="{{ $verifyUrl }}" type="QR" class="qr" size="0.9" errorlevel="M" />
-<div class="qr-label">Verificar autenticidade</div>
 </body>
 </html>

@@ -12,6 +12,8 @@
          'icon' => 'M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11'],
         ['label' => 'Certificados', 'url' => route('admin.section', 'certificados'), 'active' => request()->routeIs('admin.section') && request()->route('seccao') === 'certificados',
          'icon' => 'M12 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM8.2 13.9L7 23l5-3 5 3-1.2-9.1'],
+        ['label' => 'Layout do certificado', 'url' => route('admin.certificate-layout.edit'), 'active' => request()->routeIs('admin.certificate-layout.*'),
+         'icon' => 'M4 20h16M6 16V8a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8M9 10h6M9 13h6'],
         ['label' => 'Cursos', 'url' => route('admin.courses.index'), 'active' => request()->routeIs('admin.courses.*'),
          'icon' => 'M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5zM4 19.5V21h16'],
         ['label' => 'Candidaturas', 'url' => route('admin.applications.index'), 'active' => request()->routeIs('admin.applications.*'),
@@ -89,6 +91,10 @@
             </button>
             <h1>@yield('heading', 'Painel')</h1>
             <span class="meta">{{ auth()->user()->name }}</span>
+            <form method="POST" action="{{ route('logout') }}" style="margin-left:auto">
+                @csrf
+                <button class="btn ghost" type="submit">Terminar sessão</button>
+            </form>
         </div>
 
         <div class="ct" role="main">

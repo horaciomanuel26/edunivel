@@ -6,7 +6,6 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Support\Facades\Storage;
 
 class Course extends Model
 {
@@ -56,7 +55,11 @@ class Course extends Model
 
     public function coverUrl(): ?string
     {
-        return $this->cover_path ? Storage::disk('public')->url($this->cover_path) : null;
+        if (! $this->cover_path) {
+            return null;
+        }
+
+        return asset('storage/'.$this->cover_path);
     }
 
     public function enrollments(): HasMany
